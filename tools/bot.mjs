@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { stubborn } from './stubborn.mjs';
 
 const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'silent' });
 await server.listen();
@@ -229,11 +230,21 @@ async function clearness({ far, deep }) {
   return { far, deep, clearDb: +(10 * Math.log10(top(ringing) / quiet[Math.floor(quiet.length / 2)])).toFixed(1) };
 }
 
-const pages = await Promise.all([0, 1, 2, 3].map(async () => { const p = await browser.newPage(); await p.goto(url); return p; }));
+const open = async () => { const p = await browser.newPage(); await p.goto(url); return p; };
+const pages = await Promise.all([0, 1, 2, 3].map(open));
 async function all(fn, jobs) {
   const out = Array(jobs.length);
   let next = 0;
-  await Promise.all(pages.map(async (p) => { while (next < jobs.length) { const i = next++; out[i] = await p.evaluate(fn, jobs[i]); } }));
+  await Promise.all(pages.map(async (_, k) => {
+    while (next < jobs.length) {
+      const i = next++;
+      // A page that has stalled is closed and a fresh one tried.
+      out[i] = await stubborn(() => pages[k].evaluate(fn, jobs[i]), 240000, 3, async () => {
+        await pages[k].close();
+        pages[k] = await open();
+      });
+    }
+  }));
   return out;
 }
 const N = Number(process.env.TRIALS ?? 24);
@@ -242,7 +253,9 @@ const ways = { 'two ears': {}, 'two ears, the deeper bell': { deep: true }, 'one
 const results = {};
 const [grounds] = await all(trial, [{ grounds: true }]);
 console.log('grounds named right, of 25 each:', JSON.stringify(grounds));
-for (const n of [1, 2, 3, 5, 6, 7]) {
+// `CHAPTERS=3,5 npm run bot` plays only those, so that parts can run side by side; the file is then not written.
+const only = process.env.CHAPTERS?.split(',').map(Number);
+for (const n of only ?? [1, 2, 3, 5, 6, 7]) {
   // Chapter two is walked by the feet: the ways of hearing her change nothing there.
   // Two is walked by the feet. In three, six and seven the ways of hearing are tried once each with both ears.
   const some = n === 2 ? { 'by the ground underfoot': {} } : n === 3 ? { 'by clapping': {} } : n === 7 ? { 'by the pump and clapping': {} } : n === 6 ? { 'two ears': {}, 'control: the anklet is silent': { bell: 0 } } : ways;
@@ -257,6 +270,6 @@ for (const n of [1, 2, 3, 5, 6, 7]) {
 const clear = await all(clearness, [14, 24].flatMap((far) => [{ far, deep: false }, { far, deep: true }]));
 console.table(clear);
 mkdirSync('results', { recursive: true });
-writeFileSync('results/bot.json', `${JSON.stringify({ note: 'the real game, heard only as rendered stereo; the night of each seed differs', grounds, results, clear }, null, 1)}\n`);
+if (!only) writeFileSync('results/bot.json', `${JSON.stringify({ note: 'the real game, heard only as rendered stereo; the night of each seed differs', grounds, results, clear }, null, 1)}\n`);
 await browser.close();
 await server.close();

@@ -61,7 +61,8 @@ async function night({ n, deep }) {
       for (const p of [{ x: 0, y: 8.7 }, { x: 10 * side, y: 8.7 }, state.goal]) go(() => p, near(p));
     } else if (n === 3) {
       const side = Math.sign(state.girl.x);
-      for (const p of [{ x: 0, y: 5.25 }, { x: 0, y: 17.25 }, { x: 6 * side, y: 17.25 }]) go(() => p, near(p, 0.5));
+      const { y } = state.girl;
+      for (const p of [{ x: 0, y: 5.25 }, { x: 0, y }, { x: 6 * side, y }]) go(() => p, near(p, 0.5));
       go(() => state.girl, () => false);
     } else if (n === 5) {
       tick('walk');
@@ -79,16 +80,17 @@ async function night({ n, deep }) {
     }
     still(4);
   }
-  const length = n === 'ending' ? 24 : frames.length * TICK;
+  const length = n === 'ending' ? 34 : frames.length * TICK;
   const ctx = new OfflineAudioContext(2, Math.ceil(length * RATE), RATE);
   const sound = makeNight(ctx, { seed, deep });
   if (n === 'ending') {
     sound.rain(0.6, 0.001);
     sound.powerBack(1.5);
     sound.click(16);
-    void ctx.suspend(18).then(() => { sound.rain(0.5, 2); void ctx.resume(); });
-    void ctx.suspend(20.5).then(() => { sound.place([{ kind: 'bell', angle: 70, far: 4 }], true); void ctx.resume(); });
-    sound.ring(21);
+    void ctx.suspend(17).then(() => { sound.rain(0.15, 1); sound.roof(17.05); void ctx.resume(); });
+    sound.breath(20.5);
+    void ctx.suspend(23.5).then(() => { sound.place([{ kind: 'bell', angle: 70, far: 4 }], true); void ctx.resume(); });
+    sound.ring(24);
   } else {
     const c = chapter(n, seed);
     sound.place(reaches(c, frames[0].state), true);

@@ -155,7 +155,8 @@ const page = await browser.newPage();
 await page.goto(server.resolvedUrls.local[0]);
 const N = Number(process.env.TRIALS ?? 24);
 const results = {};
-for (const n of [1, 2, 3, 5, 6, 7]) {
+const only = process.env.CHAPTERS?.split(',').map(Number);
+for (const n of only ?? [1, 2, 3, 5, 6, 7]) {
   for (const dark of [false, true]) {
     const runs = [];
     for (let seed = 1; seed <= (dark ? Math.min(N, 6) : N); seed++) runs.push(await page.evaluate(trial, { chapter: n, seed, dark }));
@@ -165,6 +166,6 @@ for (const n of [1, 2, 3, 5, 6, 7]) {
   }
 }
 mkdirSync('results', { recursive: true });
-writeFileSync('results/light.json', `${JSON.stringify({ note: 'the real game, seen only as the drawn picture', results }, null, 1)}\n`);
+if (!only) writeFileSync('results/light.json', `${JSON.stringify({ note: 'the real game, seen only as the drawn picture', results }, null, 1)}\n`);
 await browser.close();
 await server.close();
