@@ -4,7 +4,7 @@ Nothing here has been tried with real people yet.
 
 ## Try it (about 20 minutes, headphones, a dark room)
 
-1. `npm install && npm start`, open the printed address. Start with the phone or laptop quiet.
+1. Open https://follow-the-bell.vercel.app (or run `npm install && npm start`). Start with the phone or laptop quiet.
 2. Close your eyes before you press Begin. Play to the end.
 3. Play the river again (it is different every night).
 4. Then: with TalkBack or VoiceOver on, "Begin, I use a screen reader".

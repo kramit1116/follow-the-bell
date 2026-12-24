@@ -3,6 +3,8 @@
 A game with no picture. A monsoon night, the power is out, and your little sister has run after a goat. Put on
 headphones, stand still, and find her by the bells on her ankle.
 
+**Play it: https://follow-the-bell.vercel.app**
+
 For blind and sighted players on the same terms: nothing on the screen tells more than the ears get.
 
 Six short chapters, about a quarter of an hour, one night: the power goes out; you walk your sister home by a tap, by the ground under your feet,
