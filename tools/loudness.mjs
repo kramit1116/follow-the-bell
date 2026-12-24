@@ -5,7 +5,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
-const server = await createServer({ server: { port: 0 }, logLevel: 'silent' });
+const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'silent' });
 await server.listen();
 const browser = await chromium.launch();
 const page = await browser.newPage();

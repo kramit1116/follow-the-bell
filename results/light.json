@@ -1,0 +1,977 @@
+{
+ "note": "the real game, seen only as the drawn picture",
+ "results": {
+  "chapter 1": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "seconds": 56
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "seconds": 56
+    }
+   ]
+  },
+  "chapter 1, control: a black screen": {
+   "found": 0,
+   "of": 6,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "seconds": 710
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "seconds": 710
+    },
+    {
+     "seed": 3,
+     "found": false,
+     "seconds": 710
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "seconds": 710
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "seconds": 710
+    },
+    {
+     "seed": 6,
+     "found": false,
+     "seconds": 710
+    }
+   ]
+  },
+  "chapter 2": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "seconds": 146
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "seconds": 146
+    }
+   ]
+  },
+  "chapter 2, control: a black screen": {
+   "found": 0,
+   "of": 6,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "seconds": 165
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "seconds": 165
+    },
+    {
+     "seed": 3,
+     "found": false,
+     "seconds": 165
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "seconds": 165
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "seconds": 165
+    },
+    {
+     "seed": 6,
+     "found": false,
+     "seconds": 165
+    }
+   ]
+  },
+  "chapter 3": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "seconds": 48
+    }
+   ]
+  },
+  "chapter 3, control: a black screen": {
+   "found": 0,
+   "of": 6,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "seconds": 527
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "seconds": 527
+    },
+    {
+     "seed": 3,
+     "found": false,
+     "seconds": 527
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "seconds": 527
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "seconds": 527
+    },
+    {
+     "seed": 6,
+     "found": false,
+     "seconds": 527
+    }
+   ]
+  },
+  "chapter 5": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "seconds": 58
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 46
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "seconds": 54
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "seconds": 44
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "seconds": 43
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "seconds": 55
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "seconds": 42
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "seconds": 39
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "seconds": 52
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "seconds": 54
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "seconds": 44
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "seconds": 49
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "seconds": 53
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "seconds": 51
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "seconds": 45
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "seconds": 35
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "seconds": 36
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "seconds": 43
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "seconds": 43
+    }
+   ]
+  },
+  "chapter 5, control: a black screen": {
+   "found": 2,
+   "of": 6,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "seconds": 365
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "seconds": 366
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 262
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "seconds": 365
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "seconds": 366
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 255
+    }
+   ]
+  },
+  "chapter 6": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "seconds": 90
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "seconds": 91
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "seconds": 91
+    }
+   ]
+  },
+  "chapter 6, control: a black screen": {
+   "found": 0,
+   "of": 6,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "seconds": 352
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "seconds": 352
+    },
+    {
+     "seed": 3,
+     "found": false,
+     "seconds": 352
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "seconds": 352
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "seconds": 352
+    },
+    {
+     "seed": 6,
+     "found": false,
+     "seconds": 352
+    }
+   ]
+  },
+  "chapter 7": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "seconds": 70
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "seconds": 42
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "seconds": 52
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "seconds": 93
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "seconds": 65
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "seconds": 79
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "seconds": 47
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "seconds": 43
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "seconds": 101
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "seconds": 103
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "seconds": 47
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "seconds": 121
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "seconds": 94
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "seconds": 77
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "seconds": 77
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "seconds": 48
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "seconds": 44
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "seconds": 37
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "seconds": 101
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "seconds": 43
+    }
+   ]
+  },
+  "chapter 7, control: a black screen": {
+   "found": 0,
+   "of": 6,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "seconds": 1225
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "seconds": 1225
+    },
+    {
+     "seed": 3,
+     "found": false,
+     "seconds": 1225
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "seconds": 1225
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "seconds": 1225
+    },
+    {
+     "seed": 6,
+     "found": false,
+     "seconds": 1225
+    }
+   ]
+  }
+ }
+}

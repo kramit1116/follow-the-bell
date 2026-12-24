@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
-const server = await createServer({ server: { port: 0 }, logLevel: 'silent' });
+const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'silent' });
 await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
@@ -13,7 +13,8 @@ async function trial(args) {
   const { start, step, reaches } = await import('/src/core/engine.ts');
   const { chapter } = await import('/src/core/story.ts');
   const { hear, feet, RATE } = await import('/tools/night-page.ts');
-  const hz = args.deep ? 1300 : 4200;
+  // Looking for the pump, it listens at the pitch of falling water.
+  let hz = args.deep ? 1300 : 4200;
   /** Energy round one pitch in frames, for one ear: two passes of a plain resonant filter. */
   const band = (x, at = hz, q = 1.1, ms = 10) => {
     const w = (2 * Math.PI * at) / RATE, al = Math.sin(w) / (2 * q), a0 = 1 + al, b = al / a0, a1 = (-2 * Math.cos(w)) / a0, a2 = (1 - al) / a0;
@@ -66,15 +67,36 @@ async function trial(args) {
 
   const n = args.chapter;
   const c = chapter(n, args.seed);
-  let { state } = start(c, args.seed);
+  const opening = start(c, args.seed);
+  let { state } = opening;
   let listens = 0, time = 0;
-  const said = [];
+  const said = opening.events.filter((e) => e.type === 'say').map((e) => e.key);
   const note = (events) => { for (const e of events) if (e.type === 'say') said.push(e.key); };
   const wait = (seconds) => { for (let t = 0; t < seconds && state.stage !== 'done'; t += 0.1) { const r = step(c, state, null, 0.1); state = r.state; note(r.events); time += 0.1; } };
   const press = (a) => { const r = step(c, state, a, 0); state = r.state; note(r.events); };
   const turn = (d) => { for (let i = 0; i < Math.abs(d) / 30; i++) press(d > 0 ? 'right' : 'left'); };
   const walk = (seconds) => { press('walk'); wait(seconds); if (state.walking) press('walk'); };
   const done = () => state.stage === 'done';
+
+  /** Claps, and says how many metres away the thing that answered is; Infinity for no answer. */
+  const clap = async () => {
+    const h = await hear(state, 0.5, { seed: args.seed * 100 + ++listens }, true);
+    const mid = h.left.map((v, i) => (v + h.right[i]) / 2);
+    // Loudness in slices of 2 ms from just before the clap.
+    const slices = [];
+    for (let i = 0; i < 40; i++) {
+      let e = 0;
+      const from = Math.round((0.196 + i * 0.002) * RATE);
+      for (let k = from; k < from + 88; k++) e += mid[k] ** 2;
+      slices.push(e / 88);
+    }
+    const own = slices.indexOf(Math.max(...slices.slice(0, 9)));
+    // What is here just before is rain. An echo stands well above it, soon after one's own clap.
+    const rain = floor(slices.slice(0, 4), 0.5);
+    for (let i = own + 4; i < 40; i++) if (slices[i] > 6 * rain) return (((i - own) * 2) / 1000) * 171.5;
+    return Infinity;
+  };
+  const face = (heading) => turn(((heading - state.me.heading + 540) % 360) - 180);
 
   const ear = async () => {
     listens++;
@@ -89,7 +111,8 @@ async function trial(args) {
 
   /** Looks for her by ear until `arrived`, or gives up. */
   const seek = async (arrived, stride) => {
-    for (let round = 0; round < 14 && !arrived(); round++) {
+    // With no anklet to hear there is no point in searching for ever.
+    for (let round = 0; round < (args.bell === 0 ? 14 : 40) && !arrived(); round++) {
       if (args.mono) {
         // One ear: turn all the way round, remember where it stood out most, go there.
         let best = -Infinity, at = 0;
@@ -116,6 +139,46 @@ async function trial(args) {
     // Turn a random way first, as a startled person would, so no trial begins lined up.
     turn((args.seed % 12) * 30);
     await seek(done, 3.6);
+  } else if (n === 3) {
+    // Which hand the wall is on is what she said. Go up the lane a few steps at a time, and clap at it.
+    const hand = said.includes('laneRight') ? 90 : 270;
+    let openings = 0, open = false;
+    for (let i = 0; i < 60 && openings < 3 && !done(); i++) {
+      walk(0.9);
+      face(hand);
+      const gap = (await clap()) > 4;
+      if (gap && !open) openings++;
+      open = gap;
+      face(0);
+    }
+    // Into the middle of it.
+    walk(0.7);
+    face(hand);
+    walk(6);
+    await seek(done, 2.4);
+  } else if (n === 6) {
+    await seek(done, 2);
+  } else if (n === 7) {
+    turn((args.seed % 12) * 30);
+    hz = 850;
+    await seek(() => said.includes('atPump') || said.includes('atHome'), 2.4);
+    // North to the wall, then along it, clapping, until nothing answers.
+    face(0);
+    walk(8);
+    const tryHere = async () => {
+      face(0);
+      if ((await clap()) < 6) return false;
+      walk(7);
+      return done();
+    };
+    const sideways = (heading, seconds) => { face(heading); walk(seconds); };
+    for (let i = 0; i < 40 && !done(); i++) {
+      if (await tryHere()) break;
+      // A widening search: one step right, two left, three right, and so on.
+      face(180); walk(0.3);
+      sideways(i % 2 ? 270 : 90, 0.55 * (i + 1));
+      face(0); walk(1);
+    }
   } else if (n === 1) {
     turn((args.seed % 12) * 30);
     await seek(() => said.includes('toGate'), 2.4);
@@ -180,9 +243,11 @@ const ways = { 'two ears': {}, 'two ears, the deeper bell': { deep: true }, 'one
 const results = {};
 const [grounds] = await all(trial, [{ grounds: true }]);
 console.log('grounds named right, of 25 each:', JSON.stringify(grounds));
-for (const n of [1, 2, 5]) {
+for (const n of [1, 2, 3, 5, 6, 7]) {
   // Chapter two is walked by the feet: the ways of hearing her change nothing there.
-  for (const [name, options] of Object.entries(n === 2 ? { 'by the ground underfoot': {} } : ways)) {
+  // Two is walked by the feet. In three, six and seven the ways of hearing are tried once each with both ears.
+  const some = n === 2 ? { 'by the ground underfoot': {} } : n === 3 ? { 'by clapping': {} } : n === 7 ? { 'by the pump and clapping': {} } : n === 6 ? { 'two ears': {}, 'control: the anklet is silent': { bell: 0 } } : ways;
+  for (const [name, options] of Object.entries(some)) {
     const started = Date.now();
     const runs = await all(trial, seeds.map((seed) => ({ ...options, seed, chapter: n })));
     const key = `chapter ${n}, ${name}`;

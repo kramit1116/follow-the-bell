@@ -1,0 +1,47 @@
+{
+  "budgetBytes": 400000,
+  "bytes": 122923,
+  "gzipBytes": 99918,
+  "files": [
+    {
+      "file": "assets/baloo-2-devanagari-500-normal.woff2",
+      "bytes": 65436,
+      "gzip": 65180
+    },
+    {
+      "file": "assets/baloo-2-latin-500-normal.woff2",
+      "bytes": 19556,
+      "gzip": 19549
+    },
+    {
+      "file": "assets/index.css",
+      "bytes": 2320,
+      "gzip": 1068
+    },
+    {
+      "file": "assets/index.js",
+      "bytes": 33143,
+      "gzip": 12681
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 331,
+      "gzip": 194
+    },
+    {
+      "file": "index.html",
+      "bytes": 726,
+      "gzip": 427
+    },
+    {
+      "file": "manifest.webmanifest",
+      "bytes": 243,
+      "gzip": 192
+    },
+    {
+      "file": "sw.js",
+      "bytes": 1168,
+      "gzip": 627
+    }
+  ]
+}

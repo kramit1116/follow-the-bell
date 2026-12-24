@@ -187,3 +187,45 @@ describe('for everyone', () => {
     await page.locator('#begin').waitFor();
   });
 });
+
+describe('sound as light', () => {
+  it('draws the night from the start, with the words shown, and can be walked by clicks', async () => {
+    mkdirSync('results/pictures', { recursive: true });
+    const { page, errors } = await open('chapter=5&seed=4&speed=2');
+    await page.click('#begin-light');
+    await page.locator('canvas.light').waitFor();
+    expect(await page.locator('.line').innerText()).toMatch(/Kaanu|कानू/);
+    await page.click('#walk');
+    await expect.poll(() => stage(page), { timeout: 60000 }).toBe('lost');
+    await page.waitForTimeout(2500);
+    const lit = await page.locator('canvas.light').evaluate((el) => {
+      const c = el as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i]! + d[i + 1]! + d[i + 2]! > 60) n++;
+      return n;
+    });
+    expect(lit).toBeGreaterThan(200);
+    await page.screenshot({ path: 'results/pictures/light-390.png' });
+    await page.addScriptTag({ content: axe });
+    expect(await page.evaluate(`axe.run(document).then((r) => r.violations.map((v) => v.id))`)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('large text', () => {
+  it.each(['hi', 'en'])('keeps every place to press on the screen at 200%% on a small phone, %s', async (lang) => {
+    const { page } = await open('side=left&seed=2&chapter=5&speed=2', { width: 360, height: 640 });
+    if ((await page.locator('html').getAttribute('lang')) !== lang) await page.click('#lang');
+    await page.addStyleTag({ content: 'html{font-size:200%}' });
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(await wide()).toBeLessThanOrEqual(0);
+    await page.click('#begin');
+    await page.click('#left');
+    for (const id of ['say', 'pause', 'turn-left', 'turn-right', 'walk', 'clap']) {
+      const box = (await page.locator(`#${id}`).boundingBox())!;
+      expect(box.y + box.height, id).toBeLessThanOrEqual(641);
+      expect(box.height, id).toBeGreaterThanOrEqual(48);
+    }
+    expect(await wide()).toBeLessThanOrEqual(0);
+  });
+});

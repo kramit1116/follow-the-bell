@@ -1,0 +1,9 @@
+{
+  "note": "offline rendering on the build machine; the browser may not slow its audio thread with the page, and no phone was measured",
+  "cpuSlowed1x": {
+    "secondsToRender10": 0.77
+  },
+  "cpuSlowed4x": {
+    "secondsToRender10": 0.67
+  }
+}

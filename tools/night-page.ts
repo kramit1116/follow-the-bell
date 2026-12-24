@@ -6,7 +6,7 @@ import { makeNight, type Options } from '../src/sound/night.ts';
 export const RATE = 44100;
 
 /** The game runs on for `seconds` with the player doing nothing; returns what reached the ears, and the game after. */
-export async function hear(from: State, seconds: number, options: Options) {
+export async function hear(from: State, seconds: number, options: Options, clap = false) {
   const c = chapter(from.chapter, from.seed);
   let state = from;
   const events: { at: number; event: Event }[] = [];
@@ -19,6 +19,7 @@ export async function hear(from: State, seconds: number, options: Options) {
   const night = makeNight(ctx, options);
   night.place(reaches(c, from), true);
   night.rain(rainLevel(state), 0.001);
+  if (clap) night.clap(0.2, from.me, c.walls);
   for (const { at, event } of events) {
     if (event.type === 'ring') night.ring(at + 0.05 + event.delay);
     else if (event.type === 'bark' || event.type === 'drip') night[event.type](at + 0.05);
