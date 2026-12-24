@@ -148,7 +148,8 @@ async function trial({ chapter: n, seed, dark }) {
     }
   }
   // If she had to come back for it, it did not find her.
-  return { seed, found: done() && !said.includes('comingBack'), seconds: Math.round(time) };
+  // At home, walking in by luck does not count: the pump must have been seen.
+  return { seed, found: done() && !said.includes('comingBack') && (n !== 7 || said.includes('atPump')), seconds: Math.round(time) };
 }
 
 const page = await browser.newPage();

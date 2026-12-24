@@ -202,7 +202,8 @@ async function trial(args) {
   }
   const b = reaches(c, state)[0];
   // If she had to come back for it, it did not find her.
-  return { seed: args.seed, found: done() && !said.includes('comingBack'), listens, seconds: Math.round(time), leftAt: +b.far.toFixed(1) };
+  // At home, walking in by luck does not count: the pump must have been found by ear.
+  return { seed: args.seed, found: done() && !said.includes('comingBack') && (n !== 7 || said.includes('atPump')), listens, seconds: Math.round(time), leftAt: +b.far.toFixed(1) };
 }
 
 /** How far the anklet stands above the rain, for someone still and facing her. */
