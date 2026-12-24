@@ -5,7 +5,7 @@ headphones, stand still, and find her by the bells on her ankle.
 
 For blind and sighted players on the same terms: nothing on the screen tells more than the ears get.
 
-Six short chapters, one night: the power goes out; you walk your sister home by a tap, by the ground under your feet,
+Six short chapters, about a quarter of an hour, one night: the power goes out; you walk your sister home by a tap, by the ground under your feet,
 by claps off a wall; you lose her by the river and find her; she leads you over the bridge; you get home.
 Hindi and English. A web page: no account, no tracking, nothing sent anywhere, works with no network after one visit.
 
@@ -29,7 +29,8 @@ The whole screen is four large places to press. Nothing is held, swiped or timed
 | Walk, or stop | middle | ↑ or Space |
 | Clap | bottom | ↓ or C |
 
-**Stand still and the rain thins.** That is how you listen.
+**Stand still and the rain thins.** That is how you listen. A clap gets a sharp *tak* back from a wall and a low,
+empty *hoom* from an opening. Whoever is getting nowhere is told which way, after about 40 seconds.
 
 ## How it works
 
@@ -38,21 +39,22 @@ The whole screen is four large places to press. Nothing is held, swiped or timed
 as light. There are no recordings and no pictures of the village.
 
 `npm run check` runs lint, types, the rules of every chapter and the real page in a headless browser. `npm run bot`,
-`npm run light-bot`, `node tools/loudness.mjs` and `npm run build && node tools/measure.mjs` write `results/`.
+`npm run light-bot`, `npm run loudness` and `npm run build && node tools/measure.mjs` write `results/`.
 
 ## Measured
 
 | What | Value | From |
 |---|---|---|
-| A bot that hears only the two ear signals finishes all six chapters | 24 of 24 nights each | `npm run bot`, `results/bot.json` |
+| A bot that hears only the two ear signals finishes all six chapters, without her having to come back for it | 24 of 24 nights each | `npm run bot`, `results/bot.json` |
 | Chapters 1 and 5 with the deeper bell, and with one ear | 24 of 24 each | the same |
-| The same with the anklet silenced, chapters 1, 5 and 6 | 1, 0 and 0 of 24 | the same |
+| The same with the anklet silenced, chapters 1, 5 and 6 | 0 of 24 each | the same |
 | Brick, mud, grass and gravel named from the sound of a step in rain | 100 of 100 | the same |
-| Anklet above the rain, standing still and facing her at 14 to 24 m | 8.5 to 11.8 dB | the same |
+| Anklet above the rain, standing still and facing her at 14 to 24 m | 7.2 to 11.8 dB | the same |
 | A bot that sees only the light finishes all six chapters | 24 of 24 nights each | `npm run light-bot`, `results/light.json` |
-| The same shown a black screen | 0 of 6, except 2 of 6 by wandering in chapter 5 | the same |
-| Loudness of chapter 5 | −24.6 LUFS, never above −18.7 over 0.4 s, peak −6.9 dBFS | `results/loudness.json` |
-| The whole game, everything included | 123 KB (budget 400) | `results/weight.json` |
+| The same shown a black screen | 0 of 6 in every chapter | the same |
+| Loudness, every chapter with both bells | −26.7 to −22.7 LUFS, never above −20.4 over 0.4 s, peaks at most −7.8 dBFS | `npm run loudness`, `results/loudness.json` |
+| Sharpest rise in a tenth of a second to anything louder than −24 dBFS | at most 9.5 dB (a soft first sound out of the thinned rain can be a larger step) | the same |
+| The whole game, everything included | 128 KB (budget 400) | `results/weight.json` |
 | Rendering 10 s of sound | under 1 s on the build machine | `results/cost.json` |
 
 ## Limits

@@ -1,7 +1,7 @@
 {
   "budgetBytes": 400000,
-  "bytes": 122923,
-  "gzipBytes": 99918,
+  "bytes": 128002,
+  "gzipBytes": 101752,
   "files": [
     {
       "file": "assets/baloo-2-devanagari-500-normal.woff2",
@@ -20,8 +20,8 @@
     },
     {
       "file": "assets/index.js",
-      "bytes": 33143,
-      "gzip": 12681
+      "bytes": 38222,
+      "gzip": 14515
     },
     {
       "file": "icon.svg",

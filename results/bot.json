@@ -14,8 +14,8 @@
     {
      "seed": 1,
      "found": true,
-     "listens": 67,
-     "seconds": 224,
+     "listens": 49,
+     "seconds": 172,
      "leftAt": 1.7
     },
     {
@@ -42,16 +42,16 @@
     {
      "seed": 5,
      "found": true,
-     "listens": 67,
-     "seconds": 224,
+     "listens": 49,
+     "seconds": 172,
      "leftAt": 1.7
     },
     {
      "seed": 6,
      "found": true,
-     "listens": 53,
-     "seconds": 182,
-     "leftAt": 1.7
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
     },
     {
      "seed": 7,
@@ -63,15 +63,15 @@
     {
      "seed": 8,
      "found": true,
-     "listens": 50,
-     "seconds": 173,
-     "leftAt": 1.7
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
     },
     {
      "seed": 9,
      "found": true,
-     "listens": 67,
-     "seconds": 224,
+     "listens": 47,
+     "seconds": 165,
      "leftAt": 1.7
     },
     {
@@ -84,30 +84,30 @@
     {
      "seed": 11,
      "found": true,
-     "listens": 67,
-     "seconds": 224,
+     "listens": 70,
+     "seconds": 244,
      "leftAt": 1.7
     },
     {
      "seed": 12,
      "found": true,
-     "listens": 52,
-     "seconds": 179,
-     "leftAt": 1.7
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
     },
     {
      "seed": 13,
      "found": true,
-     "listens": 64,
-     "seconds": 215,
+     "listens": 49,
+     "seconds": 176,
      "leftAt": 1.7
     },
     {
      "seed": 14,
      "found": true,
-     "listens": 48,
-     "seconds": 167,
-     "leftAt": 1.7
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
     },
     {
      "seed": 15,
@@ -119,9 +119,9 @@
     {
      "seed": 16,
      "found": true,
-     "listens": 61,
-     "seconds": 206,
-     "leftAt": 1.7
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
     },
     {
      "seed": 17,
@@ -168,8 +168,8 @@
     {
      "seed": 23,
      "found": true,
-     "listens": 66,
-     "seconds": 221,
+     "listens": 47,
+     "seconds": 165,
      "leftAt": 1.7
     },
     {
@@ -188,8 +188,8 @@
     {
      "seed": 1,
      "found": true,
-     "listens": 47,
-     "seconds": 164,
+     "listens": 37,
+     "seconds": 135,
      "leftAt": 1.7
     },
     {
@@ -216,15 +216,15 @@
     {
      "seed": 5,
      "found": true,
-     "listens": 40,
-     "seconds": 143,
+     "listens": 36,
+     "seconds": 132,
      "leftAt": 1.7
     },
     {
      "seed": 6,
      "found": true,
-     "listens": 42,
-     "seconds": 149,
+     "listens": 35,
+     "seconds": 129,
      "leftAt": 1.7
     },
     {
@@ -237,15 +237,15 @@
     {
      "seed": 8,
      "found": true,
-     "listens": 42,
-     "seconds": 149,
+     "listens": 33,
+     "seconds": 123,
      "leftAt": 1.7
     },
     {
      "seed": 9,
      "found": true,
-     "listens": 34,
-     "seconds": 125,
+     "listens": 30,
+     "seconds": 114,
      "leftAt": 1.7
     },
     {
@@ -258,29 +258,29 @@
     {
      "seed": 11,
      "found": true,
-     "listens": 36,
-     "seconds": 131,
+     "listens": 32,
+     "seconds": 120,
      "leftAt": 1.7
     },
     {
      "seed": 12,
      "found": true,
-     "listens": 36,
-     "seconds": 131,
+     "listens": 33,
+     "seconds": 123,
      "leftAt": 1.7
     },
     {
      "seed": 13,
      "found": true,
-     "listens": 38,
-     "seconds": 137,
+     "listens": 34,
+     "seconds": 126,
      "leftAt": 1.7
     },
     {
      "seed": 14,
      "found": true,
-     "listens": 37,
-     "seconds": 134,
+     "listens": 35,
+     "seconds": 129,
      "leftAt": 1.7
     },
     {
@@ -293,15 +293,15 @@
     {
      "seed": 16,
      "found": true,
-     "listens": 38,
-     "seconds": 137,
+     "listens": 31,
+     "seconds": 117,
      "leftAt": 1.7
     },
     {
      "seed": 17,
      "found": true,
-     "listens": 34,
-     "seconds": 126,
+     "listens": 42,
+     "seconds": 150,
      "leftAt": 1.7
     },
     {
@@ -314,8 +314,8 @@
     {
      "seed": 19,
      "found": true,
-     "listens": 37,
-     "seconds": 135,
+     "listens": 41,
+     "seconds": 147,
      "leftAt": 1.7
     },
     {
@@ -342,8 +342,8 @@
     {
      "seed": 23,
      "found": true,
-     "listens": 38,
-     "seconds": 137,
+     "listens": 32,
+     "seconds": 120,
      "leftAt": 1.7
     },
     {
@@ -362,8 +362,8 @@
     {
      "seed": 1,
      "found": true,
-     "listens": 60,
-     "seconds": 208,
+     "listens": 48,
+     "seconds": 169,
      "leftAt": 1.7
     },
     {
@@ -390,15 +390,15 @@
     {
      "seed": 5,
      "found": true,
-     "listens": 60,
-     "seconds": 208,
+     "listens": 48,
+     "seconds": 169,
      "leftAt": 1.7
     },
     {
      "seed": 6,
      "found": true,
      "listens": 54,
-     "seconds": 188,
+     "seconds": 189,
      "leftAt": 1.8
     },
     {
@@ -412,14 +412,14 @@
      "seed": 8,
      "found": true,
      "listens": 54,
-     "seconds": 188,
+     "seconds": 189,
      "leftAt": 1.8
     },
     {
      "seed": 9,
      "found": true,
-     "listens": 60,
-     "seconds": 208,
+     "listens": 48,
+     "seconds": 169,
      "leftAt": 1.7
     },
     {
@@ -432,29 +432,29 @@
     {
      "seed": 11,
      "found": true,
-     "listens": 60,
-     "seconds": 208,
+     "listens": 48,
+     "seconds": 169,
      "leftAt": 1.7
     },
     {
      "seed": 12,
      "found": true,
      "listens": 66,
-     "seconds": 229,
-     "leftAt": 1.8
+     "seconds": 230,
+     "leftAt": 1.7
     },
     {
      "seed": 13,
      "found": true,
-     "listens": 60,
-     "seconds": 208,
+     "listens": 48,
+     "seconds": 169,
      "leftAt": 1.7
     },
     {
      "seed": 14,
      "found": true,
      "listens": 66,
-     "seconds": 229,
+     "seconds": 230,
      "leftAt": 1.8
     },
     {
@@ -467,8 +467,8 @@
     {
      "seed": 16,
      "found": true,
-     "listens": 48,
-     "seconds": 167,
+     "listens": 54,
+     "seconds": 189,
      "leftAt": 1.8
     },
     {
@@ -516,8 +516,8 @@
     {
      "seed": 23,
      "found": true,
-     "listens": 60,
-     "seconds": 208,
+     "listens": 48,
+     "seconds": 169,
      "leftAt": 1.7
     },
     {
@@ -530,7 +530,7 @@
    ]
   },
   "chapter 1, control: the anklet is silent": {
-   "found": 1,
+   "found": 0,
    "of": 24,
    "runs": [
     {
@@ -538,7 +538,7 @@
      "found": false,
      "listens": 142,
      "seconds": 499,
-     "leftAt": 11.3
+     "leftAt": 15.2
     },
     {
      "seed": 2,
@@ -559,21 +559,21 @@
      "found": false,
      "listens": 143,
      "seconds": 502,
-     "leftAt": 13
+     "leftAt": 11.7
     },
     {
      "seed": 5,
      "found": false,
      "listens": 142,
      "seconds": 499,
-     "leftAt": 19.2
+     "leftAt": 20.1
     },
     {
      "seed": 6,
      "found": false,
      "listens": 143,
      "seconds": 502,
-     "leftAt": 19.7
+     "leftAt": 19.6
     },
     {
      "seed": 7,
@@ -587,28 +587,28 @@
      "found": false,
      "listens": 142,
      "seconds": 499,
-     "leftAt": 18.4
+     "leftAt": 17.9
     },
     {
      "seed": 9,
      "found": false,
-     "listens": 142,
-     "seconds": 499,
-     "leftAt": 16.7
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 11.1
     },
     {
      "seed": 10,
      "found": false,
-     "listens": 142,
-     "seconds": 499,
-     "leftAt": 8.6
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 9.3
     },
     {
      "seed": 11,
      "found": false,
-     "listens": 141,
-     "seconds": 496,
-     "leftAt": 17.1
+     "listens": 143,
+     "seconds": 502,
+     "leftAt": 11.7
     },
     {
      "seed": 12,
@@ -622,7 +622,7 @@
      "found": false,
      "listens": 143,
      "seconds": 502,
-     "leftAt": 10.7
+     "leftAt": 8.2
     },
     {
      "seed": 14,
@@ -640,10 +640,10 @@
     },
     {
      "seed": 16,
-     "found": true,
-     "listens": 66,
-     "seconds": 233,
-     "leftAt": 1.7
+     "found": false,
+     "listens": 91,
+     "seconds": 322,
+     "leftAt": 4.3
     },
     {
      "seed": 17,
@@ -655,9 +655,9 @@
     {
      "seed": 18,
      "found": false,
-     "listens": 143,
-     "seconds": 502,
-     "leftAt": 12.1
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 10.8
     },
     {
      "seed": 19,
@@ -692,7 +692,7 @@
      "found": false,
      "listens": 141,
      "seconds": 496,
-     "leftAt": 17.2
+     "leftAt": 14.4
     },
     {
      "seed": 24,
@@ -1267,8 +1267,8 @@
     {
      "seed": 6,
      "found": true,
-     "listens": 21,
-     "seconds": 86,
+     "listens": 18,
+     "seconds": 77,
      "leftAt": 1.5
     },
     {
@@ -1379,8 +1379,8 @@
     {
      "seed": 22,
      "found": true,
-     "listens": 22,
-     "seconds": 89,
+     "listens": 17,
+     "seconds": 74,
      "leftAt": 1.5
     },
     {
@@ -1928,79 +1928,79 @@
     {
      "seed": 1,
      "found": false,
-     "listens": 72,
-     "seconds": 244,
-     "leftAt": 9.2
+     "listens": 70,
+     "seconds": 238,
+     "leftAt": 4.6
     },
     {
      "seed": 2,
      "found": false,
      "listens": 71,
      "seconds": 241,
-     "leftAt": 5.3
+     "leftAt": 7.2
     },
     {
      "seed": 3,
      "found": false,
      "listens": 72,
      "seconds": 244,
-     "leftAt": 14.5
+     "leftAt": 4.6
     },
     {
      "seed": 4,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 4.5
+     "listens": 70,
+     "seconds": 238,
+     "leftAt": 10.7
     },
     {
      "seed": 5,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 10.1
+     "listens": 73,
+     "seconds": 247,
+     "leftAt": 8.3
     },
     {
      "seed": 6,
      "found": false,
      "listens": 72,
      "seconds": 244,
-     "leftAt": 8.4
+     "leftAt": 6.5
     },
     {
      "seed": 7,
      "found": false,
      "listens": 70,
      "seconds": 238,
-     "leftAt": 9.2
+     "leftAt": 13.9
     },
     {
      "seed": 8,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 8.6
+     "listens": 70,
+     "seconds": 238,
+     "leftAt": 4.6
     },
     {
      "seed": 9,
      "found": false,
-     "listens": 70,
-     "seconds": 238,
-     "leftAt": 11.3
+     "listens": 71,
+     "seconds": 241,
+     "leftAt": 9.8
     },
     {
      "seed": 10,
      "found": false,
-     "listens": 72,
-     "seconds": 244,
-     "leftAt": 6.8
+     "listens": 73,
+     "seconds": 247,
+     "leftAt": 4.6
     },
     {
      "seed": 11,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 11.3
+     "listens": 73,
+     "seconds": 247,
+     "leftAt": 13
     },
     {
      "seed": 12,
@@ -2012,58 +2012,58 @@
     {
      "seed": 13,
      "found": false,
-     "listens": 72,
-     "seconds": 244,
-     "leftAt": 6.1
+     "listens": 71,
+     "seconds": 241,
+     "leftAt": 4.8
     },
     {
      "seed": 14,
      "found": false,
      "listens": 70,
      "seconds": 238,
-     "leftAt": 6.7
+     "leftAt": 10.8
     },
     {
      "seed": 15,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 4.6
+     "listens": 75,
+     "seconds": 253,
+     "leftAt": 10.8
     },
     {
      "seed": 16,
      "found": false,
-     "listens": 70,
-     "seconds": 238,
-     "leftAt": 7.1
+     "listens": 71,
+     "seconds": 241,
+     "leftAt": 9.9
     },
     {
      "seed": 17,
      "found": false,
      "listens": 70,
      "seconds": 238,
-     "leftAt": 7.7
+     "leftAt": 5.1
     },
     {
      "seed": 18,
      "found": false,
-     "listens": 70,
-     "seconds": 238,
-     "leftAt": 12.7
+     "listens": 75,
+     "seconds": 253,
+     "leftAt": 8.7
     },
     {
      "seed": 19,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 10.6
+     "listens": 73,
+     "seconds": 247,
+     "leftAt": 8.4
     },
     {
      "seed": 20,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 15.5
+     "listens": 72,
+     "seconds": 244,
+     "leftAt": 4.6
     },
     {
      "seed": 21,
@@ -2075,23 +2075,23 @@
     {
      "seed": 22,
      "found": false,
-     "listens": 72,
-     "seconds": 244,
-     "leftAt": 11.1
+     "listens": 71,
+     "seconds": 241,
+     "leftAt": 10.7
     },
     {
      "seed": 23,
      "found": false,
-     "listens": 71,
-     "seconds": 241,
-     "leftAt": 13
+     "listens": 70,
+     "seconds": 238,
+     "leftAt": 11.8
     },
     {
      "seed": 24,
      "found": false,
-     "listens": 72,
-     "seconds": 244,
-     "leftAt": 8.9
+     "listens": 73,
+     "seconds": 247,
+     "leftAt": 10.6
     }
    ]
   },
@@ -2279,7 +2279,7 @@
   {
    "far": 14,
    "deep": true,
-   "clearDb": 11.3
+   "clearDb": 10
   },
   {
    "far": 24,
@@ -2289,7 +2289,7 @@
   {
    "far": 24,
    "deep": true,
-   "clearDb": 8.5
+   "clearDb": 7.2
   }
  ]
 }

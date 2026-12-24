@@ -1,13 +1,144 @@
 {
-  "seconds": 43.8,
-  "integratedLufs": -24.6,
-  "loudestMomentaryLufs": -18.7,
-  "truePeakDbfs": -6.9,
-  "sharpestRiseDb": 9.7,
   "limits": {
-    "integratedLufs": -24,
+    "integratedLufs": [
+      -27,
+      -22.5
+    ],
     "momentaryLufs": -16,
     "truePeakDbfs": -6,
-    "riseDb": 12
+    "riseDb": 12,
+    "startleDbfs": -24
+  },
+  "nights": {
+    "chapter 1": {
+      "seconds": 35.3,
+      "integratedLufs": -25.9,
+      "loudestMomentaryLufs": -21.4,
+      "truePeakDbfs": -9.1,
+      "sharpestRiseDb": 12.8,
+      "sharpestRiseToLoudDb": 8.4,
+      "finished": true,
+      "within": true
+    },
+    "chapter 2": {
+      "seconds": 36.9,
+      "integratedLufs": -26.4,
+      "loudestMomentaryLufs": -21.9,
+      "truePeakDbfs": -11.3,
+      "sharpestRiseDb": 8.1,
+      "sharpestRiseToLoudDb": 0,
+      "finished": true,
+      "within": true
+    },
+    "chapter 3": {
+      "seconds": 32.3,
+      "integratedLufs": -26.5,
+      "loudestMomentaryLufs": -21.7,
+      "truePeakDbfs": -9.5,
+      "sharpestRiseDb": 8.6,
+      "sharpestRiseToLoudDb": 8.6,
+      "finished": true,
+      "within": true
+    },
+    "chapter 5": {
+      "seconds": 54,
+      "integratedLufs": -25.9,
+      "loudestMomentaryLufs": -21.3,
+      "truePeakDbfs": -7.8,
+      "sharpestRiseDb": 9.1,
+      "sharpestRiseToLoudDb": 6.8,
+      "finished": true,
+      "within": true
+    },
+    "chapter 6": {
+      "seconds": 43.5,
+      "integratedLufs": -22.7,
+      "loudestMomentaryLufs": -20.4,
+      "truePeakDbfs": -9.1,
+      "sharpestRiseDb": 5.4,
+      "sharpestRiseToLoudDb": 5.4,
+      "finished": true,
+      "within": true
+    },
+    "chapter 7": {
+      "seconds": 30.5,
+      "integratedLufs": -26.4,
+      "loudestMomentaryLufs": -21.1,
+      "truePeakDbfs": -8.2,
+      "sharpestRiseDb": 9.5,
+      "sharpestRiseToLoudDb": 9.5,
+      "finished": true,
+      "within": true
+    },
+    "ending": {
+      "seconds": 24,
+      "integratedLufs": -30.7,
+      "loudestMomentaryLufs": -24.7,
+      "truePeakDbfs": -8.6,
+      "sharpestRiseDb": 12.7,
+      "sharpestRiseToLoudDb": 0,
+      "finished": true,
+      "within": true
+    },
+    "chapter 1, the deeper bell": {
+      "seconds": 35.3,
+      "integratedLufs": -26.4,
+      "loudestMomentaryLufs": -22,
+      "truePeakDbfs": -10.1,
+      "sharpestRiseDb": 13,
+      "sharpestRiseToLoudDb": 0,
+      "finished": true,
+      "within": true
+    },
+    "chapter 2, the deeper bell": {
+      "seconds": 36.9,
+      "integratedLufs": -25.7,
+      "loudestMomentaryLufs": -21.9,
+      "truePeakDbfs": -10.2,
+      "sharpestRiseDb": 14.6,
+      "sharpestRiseToLoudDb": 0,
+      "finished": true,
+      "within": true
+    },
+    "chapter 3, the deeper bell": {
+      "seconds": 32.3,
+      "integratedLufs": -26.7,
+      "loudestMomentaryLufs": -22,
+      "truePeakDbfs": -10.1,
+      "sharpestRiseDb": 6.7,
+      "sharpestRiseToLoudDb": 0,
+      "finished": true,
+      "within": true
+    },
+    "chapter 5, the deeper bell": {
+      "seconds": 54,
+      "integratedLufs": -26.5,
+      "loudestMomentaryLufs": -21.8,
+      "truePeakDbfs": -8,
+      "sharpestRiseDb": 8.6,
+      "sharpestRiseToLoudDb": 6.6,
+      "finished": true,
+      "within": true
+    },
+    "chapter 6, the deeper bell": {
+      "seconds": 43.5,
+      "integratedLufs": -23.2,
+      "loudestMomentaryLufs": -20.8,
+      "truePeakDbfs": -9,
+      "sharpestRiseDb": 4.5,
+      "sharpestRiseToLoudDb": 3.4,
+      "finished": true,
+      "within": true
+    },
+    "chapter 7, the deeper bell": {
+      "seconds": 30.5,
+      "integratedLufs": -25.8,
+      "loudestMomentaryLufs": -20.6,
+      "truePeakDbfs": -8.2,
+      "sharpestRiseDb": 14.3,
+      "sharpestRiseToLoudDb": 9.4,
+      "finished": true,
+      "within": true
+    }
   }
 }

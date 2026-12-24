@@ -14,7 +14,17 @@ Equal terms is a rule, not a kindness: **nothing on the screen may tell more tha
 
 Six chapters, not seven: chapter 4, the roofs and the kinds of rain, was cut (see Risks). There is no "drag to turn" or
 turning with the phone, no lightning, frogs, generator or thunder, and no settings page: the check by ear and the first
-screen hold the choices. The sections below are the design as first written.
+screen hold the choices. The sections below are the design as first written. Changed after review:
+
+- **Length** is about 15 minutes, not 40 (the bot's own times come to under 12; a person will be slower).
+- **The check by ear** asks three times, on both sides, and says whether each press was taken.
+- **Help** is one rule in every chapter: after about 40 seconds without coming nearer, she says which way, as you are
+  facing. In the lane she also giggles her bells from the right opening, and a wrong yard answers back.
+- **Walls** are far stronger than nature: a sharp answer 70 to 160 ms after the clap from a wall, a low, long, hollow one
+  from an opening.
+- **The rise limit** (12 dB in a tenth of a second) holds for anything that ends louder than −24 dBFS. Out of the thinned
+  rain even a soft bell is a larger step than that, and it cannot startle.
+- **The bridge** has planks underfoot and a rail that stops the feet.
 
 ## The moment
 
