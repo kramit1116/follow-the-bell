@@ -167,6 +167,13 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
   });
   // Her anklet carries further than nature would let it: it has to be found through the rain.
   const dog = placer(ctx, sum), tap = placer(ctx, sum, 9, 0.7), girl = placer(ctx, sum, 9, 0.7);
+  // The water under the bridge: a wide, low rush that drowns whatever is far.
+  const roar = [0, 1].map((i) => {
+    const s = source(ctx, buffer(ctx, `roar${i}`, 5, white, 31 + i), true), p = placer(ctx, sum, 0, 0.3), on = level(ctx, 0);
+    s.connect(filter(ctx, 'lowpass', 900 + i * 150)).connect(on).connect(p.input);
+    s.start(0, (seed * 0.43 + i) % 5);
+    return { p, on };
+  });
   // A chapter with no river has none to be heard.
   const banks = water.map(() => false);
 
@@ -174,6 +181,11 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     /** Moves everything to where it now is for the listener. */
     place(list: Reach[], now = false) {
       for (const x of list) {
+        if (x.kind === 'roar') {
+          roar[x.part!]!.p.set(x, false, now);
+          roar[x.part!]!.on.gain.value = 0.9;
+          continue;
+        }
         if (x.kind !== 'river') {
           (x.kind === 'bell' ? girl : x.kind === 'dog' ? dog : tap).set(x, oneEar, now);
           continue;
@@ -236,6 +248,58 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     },
     splash(at: number) {
       burst(ctx, sum, at, 'splash', 0.5, 4000, 'bandpass', 1400, 0.5, 0.02);
+    },
+    /** A hand meeting brick. */
+    thud(at: number) {
+      burst(ctx, sum, at, 'thud', 0.12, 900, 'lowpass', 300, 0.7);
+    },
+    /** The power comes back: a fan starts, a radio wakes in the middle of its tune, the lane cheers. */
+    powerBack(at: number) {
+      const fan = source(ctx, buffer(ctx, 'fan', 3, white, 41), true), g = level(ctx, 0), beat = ctx.createOscillator(), depth = level(ctx, 0.05);
+      fan.connect(filter(ctx, 'lowpass', 350)).connect(g).connect(sum);
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(0.14, at + 2.5);
+      g.gain.linearRampToValueAtTime(0, at + 11);
+      beat.frequency.setValueAtTime(1, at);
+      beat.frequency.linearRampToValueAtTime(11, at + 3);
+      beat.connect(depth).connect(g.gain);
+      fan.start(at);
+      fan.stop(at + 11.2);
+      beat.start(at);
+      beat.stop(at + 11.2);
+      // Our own tune, on a small radio: the only tune in the night.
+      const small = filter(ctx, 'bandpass', 1500, 0.8), radio = level(ctx, 0.9);
+      small.connect(radio).connect(sum);
+      [0, 2, 4, 7, 4, 2, 4, 0, -3, 0, 2, 0].forEach((step, i) => {
+        const o = ctx.createOscillator(), e = level(ctx, 0), t = at + 1.2 + i * 0.32;
+        o.type = 'triangle';
+        o.frequency.value = 523 * 2 ** (step / 12);
+        e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(0.12, t + 0.03);
+        e.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        o.connect(e).connect(small);
+        o.start(t);
+        o.stop(t + 0.32);
+      });
+      // Many voices at once, far off, rising and falling.
+      for (let i = 0; i < 9; i++) {
+        const t = at + 0.3 + r() * 0.6, o = ctx.createOscillator(), e = level(ctx, 0), mouth = filter(ctx, 'bandpass', 700 + r() * 600, 2);
+        const f = 180 + r() * 220;
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.linearRampToValueAtTime(f * 1.35, t + 0.5);
+        o.frequency.linearRampToValueAtTime(f * 1.1, t + 1.4);
+        e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(0.06, t + 0.35);
+        e.gain.linearRampToValueAtTime(0, t + 1.5);
+        o.connect(mouth).connect(e).connect(sum);
+        o.start(t);
+        o.stop(t + 1.6);
+      }
+    },
+    /** The click of a switch. */
+    click(at: number) {
+      burst(ctx, sum, at, 'click', 0.02, 60, 'bandpass', 3000, 0.6, 0.0005);
     },
     hedge(at: number) {
       burst(ctx, sum, at, 'leaves', 0.35, 3000, 'highpass', 2500, 0.25, 0.04);

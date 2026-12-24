@@ -38,7 +38,7 @@ export type Action = 'left' | 'right' | 'walk' | 'clap';
 
 export type Event =
   | { type: 'ring'; delay: number }
-  | { type: 'bark' | 'drip' | 'bleat' | 'splash' | 'hedge' | 'clap' | 'turn' | 'hand' }
+  | { type: 'bark' | 'drip' | 'bleat' | 'splash' | 'hedge' | 'thud' | 'clap' | 'turn' | 'hand' }
   | { type: 'step'; ground: Ground }
   | { type: 'say'; key: Key };
 
@@ -51,7 +51,10 @@ export interface Chapter {
   bounds: Rect;
   /** A river runs north to south here; the feet stop at its soft edge. */
   river?: number;
+  /** Brick that stops the feet and answers a clap. */
   walls?: Wall[];
+  /** Water that never stops roaring, from these places. */
+  roar?: Point[];
   things: Thing[];
   ground(p: Point): Ground;
   begin(seed: number): { me: Listener; girl: Point; goal: Point; stage: string; say: Key };
@@ -59,6 +62,15 @@ export interface Chapter {
   update(s: State, dt: number, emit: (e: Event) => void): void;
   /** How her anklet sounds now: calling from where she stands, step by step as she walks, or not at all. */
   anklet(s: State): 'calling' | 'walking' | null;
+}
+
+/** A hand's breadth in front of a wall, the feet stop. */
+export const REACH = 0.3;
+function blocks(w: Wall, from: Point, to: Point): boolean {
+  const [a, b, along] = w.axis === 'x' ? [from.x, to.x, to.y] : [from.y, to.y, to.x];
+  if (along < w.from - 0.1 || along > w.to + 0.1) return false;
+  // Coming closer than a hand, or through; walking away is always allowed.
+  return Math.abs(b - w.at) < Math.abs(a - w.at) && (Math.abs(b - w.at) < REACH || (a - w.at) * (b - w.at) < 0);
 }
 
 export const far = (s: State) => bearing(s.me, s.girl).far;
@@ -118,8 +130,15 @@ export function step(chapter: Chapter, from: State, action: Action | null, dt: n
 
   if (s.walking) {
     const a = (s.me.heading * Math.PI) / 180;
-    s.me.x += Math.sin(a) * SPEED * dt;
-    s.me.y += Math.cos(a) * SPEED * dt;
+    const x = s.me.x + Math.sin(a) * SPEED * dt, y = s.me.y + Math.cos(a) * SPEED * dt;
+    const wall = chapter.walls?.find((w) => blocks(w, s.me, { x, y }));
+    if (wall) {
+      s.walking = false;
+      emit({ type: 'thud' });
+    } else {
+      s.me.x = x;
+      s.me.y = y;
+    }
     s.stepIn -= dt;
     if (s.stepIn <= 0) {
       emit({ type: 'step', ground: chapter.ground(s.me) });
@@ -166,12 +185,13 @@ export function step(chapter: Chapter, from: State, action: Action | null, dt: n
   return { state: s, events };
 }
 
-export interface Reach { kind: 'bell' | 'dog' | 'tap' | 'river'; angle: number; far: number; /** Which of the river's three places. */ part?: number }
+export interface Reach { kind: 'bell' | 'dog' | 'tap' | 'river' | 'roar'; angle: number; far: number; /** Which of the river's or the roar's places. */ part?: number }
 
 /** Everything that reaches the head, from where. Sound, light and tests all read this one list. */
 export function reaches(chapter: Chapter, s: State): Reach[] {
   const list: Reach[] = [{ kind: 'bell', ...bearing(s.me, s.girl) }];
   for (const t of chapter.things) list.push({ kind: t.kind, ...bearing(s.me, t.at) });
+  chapter.roar?.forEach((at, part) => list.push({ kind: 'roar', part, ...bearing(s.me, at) }));
   // A river is long, so it is heard from three places along its near bank.
   if (chapter.river !== undefined) [-14, 0, 14].forEach((along, part) => list.push({ kind: 'river', part, ...bearing(s.me, { x: chapter.river!, y: s.me.y + along }) }));
   return list;

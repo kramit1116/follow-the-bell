@@ -15,9 +15,11 @@ export function bearing(me: Listener, to: Point): Bearing {
 
 /** A small seeded generator, so a night can be played again and a test can name it. */
 export function random(seed: number) {
-  let s = seed % 2147483647 || 1;
+  // Scramble the seed first: neighbouring seeds must not give neighbouring nights.
+  let h = Math.imul(seed ^ 0x5bd1e995, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  let s = ((h ^ (h >>> 13)) >>> 0) % 2147483646 + 1;
   const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  // The first draw from a small seed is always small: throw it away.
   next();
   return next;
 }

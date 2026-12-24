@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { home } from '../../src/core/chapters/home.ts';
 // @ts-expect-error a plain script shared with the tools
 import { serve } from '../../tools/serve.mjs';
 
@@ -92,6 +93,40 @@ describe('the night in order', () => {
     await page.locator('#next').waitFor({ timeout: 30000 });
     await page.reload();
     expect(await page.locator('#begin').innerText()).toMatch(/Underfoot|पैरों तले/);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('the end of the night', () => {
+  it('brings the power back, turns the light off, and says good night', async () => {
+    const { page, errors } = await open('chapter=7&seed=3&speed=6&side=left');
+    await page.click('#begin');
+    await page.click('#left');
+    await expect.poll(() => stage(page)).toBe('pump');
+    // The night can end between a look and a press: press whatever is still there.
+    const tap = (id: string) => page.evaluate((i) => document.getElementById(i)?.click(), id);
+    // Where the pump and the door are for this night.
+    const c = home(3);
+    const pump = c.things[0]!.at;
+    const [a, b] = c.walls!;
+    const door = { x: (a!.to + b!.from) / 2, y: a!.at };
+    for (const [target, near] of [[pump, 1.5], [{ x: door.x, y: door.y - 1.2 }, 0.7], [{ x: door.x, y: door.y + 2 }, 0.5]] as const) {
+      for (let i = 0; i < 300 && (await stage(page)) !== 'done'; i++) {
+        const [x, y, heading] = await at(page);
+        if (Math.hypot(target.x - x, target.y - y) < near) break;
+        const angle = (((Math.atan2(target.x - x, target.y - y) * 180) / Math.PI - heading + 540) % 360) - 180;
+        const walking = (await page.locator('#walk').getAttribute('aria-pressed').catch(() => 'false')) === 'true';
+        if (Math.abs(angle) > 16) {
+          if (walking) await tap('walk');
+          await tap(angle > 0 ? 'turn-right' : 'turn-left');
+        } else {
+          if (!walking) await tap('walk');
+          await page.waitForTimeout(60);
+        }
+      }
+    }
+    await page.locator('#again-all').waitFor({ timeout: 60000 });
+    expect(await page.locator('h1').innerText()).toMatch(/Good night|शुभ रात्रि/);
     expect(errors).toEqual([]);
   });
 });

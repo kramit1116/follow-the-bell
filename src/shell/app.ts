@@ -147,7 +147,7 @@ export function start(root: HTMLElement) {
     for (const e of events) {
       if (e.type === 'ring') n.ring(at + e.delay);
       else if (e.type === 'say') tell(e.key);
-      else if (e.type === 'clap') n.clap(at, state.me);
+      else if (e.type === 'clap') n.clap(at, state.me, chapter.walls);
       else if (e.type === 'step') n.step(at, e.ground);
       else n[e.type](at);
     }
@@ -233,12 +233,31 @@ export function start(root: HTMLElement) {
     clearInterval(timer);
     const next = after(chapter.n);
     keep({ chapter: next ?? 1 });
+    if (!next) return lastMoments();
     screen(h('div', { class: 'page' },
       h('h1', { id: 'done', tabindex: '-1' }, t(`done${chapter.n}` as Key)),
-      !next && h('p', {}, t('endForNow')),
-      !!next && button(`${t('nextPart')}: ${t(`c${next}` as Key)}`, play, { id: 'next', class: 'main' }),
+      button(`${t('nextPart')}: ${t(`c${next}` as Key)}`, play, { id: 'next', class: 'main' }),
       button(t('restart'), () => { keep({ chapter: chapter.n }); play(); }, { id: 'restart' })));
     document.getElementById('done')!.focus();
+  }
+
+  /** Home: the power comes back, she asks for the light off, and the screen stays black. */
+  function lastMoments() {
+    const n = night!;
+    screen(h('div', { class: 'page', id: 'ending' }, shown, h('h1', { class: 'sr' }, t('done7'))));
+    n.duck(false);
+    const later = (seconds: number, what: () => void) => window.setTimeout(() => { if (night === n) what(); }, (seconds * 1000) / speed);
+    later(1.5, () => { n.powerBack(ctx!.currentTime + 0.05); tell('cheer'); });
+    later(10, () => { n.duck(false); tell('lightOff'); });
+    later(14, () => { n.duck(false); n.click(ctx!.currentTime + 0.05); shown.textContent = ''; });
+    later(16, () => n.rain(0.5, 2));
+    later(19, () => n.ring(ctx!.currentTime + 0.05));
+    later(22, () => {
+      screen(h('div', { class: 'page' },
+        h('h1', { id: 'done', tabindex: '-1' }, t('theEnd')),
+        button(t('fromStart'), () => first(), { id: 'again-all', class: 'main' })));
+      document.getElementById('done')!.focus();
+    });
   }
 
   addEventListener('keydown', (e) => {

@@ -52,7 +52,74 @@ describe('every chapter', () => {
   });
 
   it('follow one another in order', () => {
-    expect([after(1), after(2), after(5)]).toEqual([2, 5, undefined]);
+    expect(NUMBERS.map(after)).toEqual([2, 3, 5, 6, 7, undefined]);
+  });
+});
+
+describe('walls', () => {
+  it('stop the feet, and are never walked through', () => {
+    for (const n of [3, 7]) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const { c } = begin(n, seed);
+        let { s } = begin(n, seed);
+        const r = random(seed * 9);
+        for (let i = 0; i < 20000 && s.stage !== 'done'; i++) {
+          const roll = r();
+          const next = step(c, s, roll < 0.02 ? 'walk' : roll < 0.03 ? 'left' : roll < 0.04 ? 'right' : null, 0.1).state;
+          for (const w of c.walls!) {
+            const [a, b, at] = w.axis === 'x' ? [s.me.x, next.me.x, next.me.y] : [s.me.y, next.me.y, next.me.x];
+            if (at >= w.from && at <= w.to) expect((a - w.at) * (b - w.at)).toBeGreaterThan(0);
+          }
+          s = next;
+        }
+      }
+    }
+  });
+
+  it('lead through the third opening, on whichever hand it is', () => {
+    const hands = new Set<number>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const { c, s } = begin(3, seed);
+      const side = Math.sign(s.girl.x);
+      hands.add(side);
+      let x = go(c, s, () => ({ x: 0, y: 17.3 }), (v) => v.me.y >= 17);
+      x = go(c, x, () => ({ x: 6 * side, y: 17.25 }), (v) => v.stage !== 'lane');
+      expect(x.stage, `seed ${seed}`).toBe('found');
+      expect(go(c, x, (v) => v.girl, (v) => v.stage === 'done').stage).toBe('done');
+    }
+    expect(hands.size).toBe(2);
+  });
+
+  it('say nothing of where she is until the right opening', () => {
+    const { c, s } = begin(3, 1);
+    expect(run(c, press(c, s, 'clap'), 20).events.filter((e) => e.type === 'ring')).toEqual([]);
+  });
+});
+
+describe('the bridge', () => {
+  it('is crossed by going after her, and she waits for whoever falls behind', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const { c, s } = begin(6, seed);
+      const waited = run(c, s, 30).state;
+      expect(far(waited), 'she does not run on').toBeLessThan(5.5);
+      expect(go(c, waited, (v) => v.girl, (v) => v.stage === 'done').stage, `seed ${seed}`).toBe('done');
+    }
+  });
+});
+
+describe('home', () => {
+  it('is found by the pump and then the door', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { c, s } = begin(7, seed);
+      const pump = c.things[0]!.at;
+      let x = go(c, s, () => pump, (v) => v.stage !== 'pump');
+      expect(x.stage, `seed ${seed}`).toBe('door');
+      const [left, right] = c.walls!;
+      const door = { x: (left!.to + right!.from) / 2, y: left!.at };
+      x = go(c, x, () => ({ x: door.x, y: door.y - 1.2 }), (v) => Math.hypot(v.me.x - door.x, v.me.y - door.y + 1.2) < 0.6);
+      x = go(c, x, () => ({ x: door.x, y: door.y + 2 }), (v) => v.stage === 'done');
+      expect(x.stage, `seed ${seed}`).toBe('done');
+    }
   });
 });
 
