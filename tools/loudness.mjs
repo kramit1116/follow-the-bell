@@ -12,22 +12,24 @@ const page = await browser.newPage();
 await page.goto(server.resolvedUrls.local[0]);
 
 const pcm = await page.evaluate(async () => {
-  const { begin, rainLevel, reaches, step, far } = await import('/src/core/river.ts');
+  const { start, rainLevel, reaches, step, far } = await import('/src/core/engine.ts');
+  const { chapter } = await import('/src/core/story.ts');
   const { makeNight } = await import('/src/sound/night.ts');
   const RATE = 44100, TICK = 0.128;
   // Play it through first: walk until the goat, listen a while, clap, then go to her.
-  let { state } = begin(3);
+  const c = chapter(5, 3);
+  let { state } = start(c, 3);
   const frames = [];
   const tick = (action) => {
-    const r = step(state, action, TICK);
+    const r = step(c, state, action, TICK);
     state = r.state;
     frames.push({ state, events: r.events });
   };
   tick('walk');
-  while (state.phase === 'together' || state.phase === 'chase') tick(null);
+  while (state.stage === 'together' || state.stage === 'chase') tick(null);
   for (let i = 0; i < 90; i++) tick(i === 40 ? 'clap' : null);
   tick('walk');
-  for (let i = 0; i < 700 && state.phase !== 'found'; i++) {
+  for (let i = 0; i < 700 && state.stage !== 'done'; i++) {
     const a = (Math.atan2(state.girl.x - state.me.x, state.girl.y - state.me.y) * 180) / Math.PI;
     const off = ((a - state.me.heading + 540) % 360) - 180;
     tick(!state.walking && far(state) > 1.5 ? 'walk' : Math.abs(off) > 16 ? (off > 0 ? 'right' : 'left') : null);
@@ -35,15 +37,16 @@ const pcm = await page.evaluate(async () => {
   for (let i = 0; i < 30; i++) frames.push({ state, events: [] });
   const ctx = new OfflineAudioContext(2, Math.ceil(frames.length * TICK * RATE), RATE);
   const night = makeNight(ctx, { seed: 3 });
-  night.place(reaches(frames[0].state), true);
+  night.place(reaches(c, frames[0].state), true);
   frames.forEach(({ state: s, events }, i) => {
     const run = () => {
-      night.place(reaches(s));
+      night.place(reaches(c, s));
       night.rain(rainLevel(s), s.walking ? 0.3 : 1);
       for (const e of events) {
         const at = ctx.currentTime + 0.01;
         if (e.type === 'ring') night.ring(at + e.delay);
         else if (e.type === 'clap') night.clap(at, s.me);
+        else if (e.type === 'step') night.step(at, e.ground);
         else if (e.type !== 'say') night[e.type](at);
       }
     };

@@ -1,9 +1,9 @@
 {
-  "seconds": 40.1,
-  "integratedLufs": -24.7,
-  "loudestMomentaryLufs": -18.9,
-  "truePeakDbfs": -6.6,
-  "sharpestRiseDb": 9.5,
+  "seconds": 41.6,
+  "integratedLufs": -24.5,
+  "loudestMomentaryLufs": -18.7,
+  "truePeakDbfs": -6.9,
+  "sharpestRiseDb": 9.7,
   "limits": {
     "integratedLufs": -24,
     "momentaryLufs": -16,

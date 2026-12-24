@@ -21,15 +21,15 @@ async function open(query = '', size = { width: 390, height: 780 }) {
   return { page, errors };
 }
 const at = (page: Page) => page.evaluate(() => document.body.dataset.at!.split(' ').map(Number) as [number, number, number, number, number]);
-const phase = (page: Page) => page.evaluate(() => document.body.dataset.phase);
+const stage = (page: Page) => page.evaluate(() => document.body.dataset.stage);
 
 /** Plays to the end, pressing only what `press` presses. It peeks at where she is: finding her by ear is the bot's test. */
 async function playThrough(page: Page, press: (what: 'walk' | 'left' | 'right') => Promise<void>) {
   await press('walk');
-  await expect.poll(() => phase(page), { timeout: 60000 }).toBe('lost');
+  await expect.poll(() => stage(page), { timeout: 60000 }).toBe('lost');
   let walking = false;
   for (let i = 0; i < 300; i++) {
-    if ((await phase(page)) === 'found') return;
+    if ((await stage(page)) === 'done') return;
     const [x, y, heading, gx, gy] = await at(page);
     const angle = (((Math.atan2(gx - x, gy - y) * 180) / Math.PI - heading + 540) % 360) - 180;
     if (Math.abs(angle) > 20) {
@@ -47,7 +47,7 @@ async function playThrough(page: Page, press: (what: 'walk' | 'left' | 'right') 
 
 describe('the moment', () => {
   it('can be reached and finished with clicks alone', async () => {
-    const { page, errors } = await open('seed=4&speed=4&side=left');
+    const { page, errors } = await open('chapter=5&seed=4&speed=4&side=left');
     await page.click('#lang:has-text("English")').catch(() => {});
     await page.click('#begin-reader');
     await page.click('#left');
@@ -58,13 +58,40 @@ describe('the moment', () => {
   });
 
   it('can be reached and finished with the keyboard alone', async () => {
-    const { page, errors } = await open('seed=7&speed=4&side=right');
+    const { page, errors } = await open('chapter=5&seed=7&speed=4&side=right');
     await page.locator('#begin').focus();
     await page.keyboard.press('Enter');
     await page.locator('#right').focus();
     await page.keyboard.press('Enter');
     await playThrough(page, (what) => page.keyboard.press({ walk: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' }[what]));
     await page.locator('#done').waitFor({ timeout: 30000 });
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('the night in order', () => {
+  it('goes from the first chapter to the next, and remembers where they were', async () => {
+    const { page, errors } = await open('seed=3&speed=4&side=left');
+    await page.click('#begin');
+    await page.click('#left');
+    for (const wait of ['tap', 'gate']) {
+      await expect.poll(() => stage(page), { timeout: 60000 }).toBe(wait);
+      for (let i = 0; i < 200 && (await stage(page)) === wait; i++) {
+        const [x, y, heading, gx, gy] = await at(page);
+        const angle = (((Math.atan2(gx - x, gy - y) * 180) / Math.PI - heading + 540) % 360) - 180;
+        const walking = (await page.locator('#walk').getAttribute('aria-pressed')) === 'true';
+        if (Math.abs(angle) > 20) {
+          if (walking) await page.click('#walk');
+          await page.click(angle > 0 ? '#turn-right' : '#turn-left');
+        } else {
+          if (!walking) await page.click('#walk');
+          await page.waitForTimeout(100);
+        }
+      }
+    }
+    await page.locator('#next').waitFor({ timeout: 30000 });
+    await page.reload();
+    expect(await page.locator('#begin').innerText()).toMatch(/Underfoot|पैरों तले/);
     expect(errors).toEqual([]);
   });
 });

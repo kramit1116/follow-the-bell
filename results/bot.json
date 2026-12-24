@@ -1,795 +1,1575 @@
 {
  "note": "the real game, heard only as rendered stereo; the night of each seed differs",
+ "grounds": {
+  "brick": 25,
+  "mud": 25,
+  "grass": 25,
+  "gravel": 25
+ },
  "results": {
-  "two ears": {
+  "chapter 1, two ears": {
    "found": 24,
    "of": 24,
    "runs": [
     {
      "seed": 1,
      "found": true,
-     "listens": 24,
-     "presses": 35,
-     "seconds": 95,
-     "leftAt": 1.5
+     "listens": 48,
+     "seconds": 168,
+     "leftAt": 1.8
     },
     {
      "seed": 2,
      "found": true,
-     "listens": 20,
-     "presses": 28,
-     "seconds": 83,
-     "leftAt": 1.4
+     "listens": 53,
+     "seconds": 182,
+     "leftAt": 1.7
     },
     {
      "seed": 3,
      "found": true,
-     "listens": 13,
-     "presses": 20,
-     "seconds": 63,
-     "leftAt": 1.4
+     "listens": 47,
+     "seconds": 164,
+     "leftAt": 1.7
     },
     {
      "seed": 4,
      "found": true,
-     "listens": 22,
-     "presses": 31,
-     "seconds": 91,
-     "leftAt": 1.5
+     "listens": 58,
+     "seconds": 197,
+     "leftAt": 1.7
     },
     {
      "seed": 5,
      "found": true,
-     "listens": 36,
-     "presses": 49,
-     "seconds": 134,
-     "leftAt": 1.4
+     "listens": 64,
+     "seconds": 215,
+     "leftAt": 1.7
     },
     {
      "seed": 6,
      "found": true,
-     "listens": 38,
-     "presses": 61,
-     "seconds": 141,
-     "leftAt": 1.5
+     "listens": 53,
+     "seconds": 182,
+     "leftAt": 1.7
     },
     {
      "seed": 7,
      "found": true,
-     "listens": 24,
-     "presses": 44,
-     "seconds": 99,
-     "leftAt": 1.4
+     "listens": 62,
+     "seconds": 209,
+     "leftAt": 1.7
     },
     {
      "seed": 8,
-     "found": true,
-     "listens": 17,
-     "presses": 35,
-     "seconds": 78,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 9,
-     "found": true,
-     "listens": 32,
-     "presses": 50,
-     "seconds": 125,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 10,
-     "found": true,
-     "listens": 35,
-     "presses": 53,
-     "seconds": 135,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 11,
-     "found": true,
-     "listens": 29,
-     "presses": 48,
-     "seconds": 118,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 12,
-     "found": true,
-     "listens": 17,
-     "presses": 22,
-     "seconds": 82,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 13,
-     "found": true,
-     "listens": 25,
-     "presses": 37,
-     "seconds": 107,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 14,
-     "found": true,
-     "listens": 33,
-     "presses": 44,
-     "seconds": 131,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 15,
-     "found": true,
-     "listens": 32,
-     "presses": 43,
-     "seconds": 130,
-     "leftAt": 1.3
-    },
-    {
-     "seed": 16,
-     "found": true,
-     "listens": 25,
-     "presses": 36,
-     "seconds": 109,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 17,
-     "found": true,
-     "listens": 11,
-     "presses": 24,
-     "seconds": 56,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 18,
-     "found": true,
-     "listens": 12,
-     "presses": 31,
-     "seconds": 59,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 19,
-     "found": true,
-     "listens": 36,
-     "presses": 51,
-     "seconds": 132,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 20,
-     "found": true,
-     "listens": 29,
-     "presses": 42,
-     "seconds": 112,
-     "leftAt": 1.3
-    },
-    {
-     "seed": 21,
-     "found": true,
-     "listens": 15,
-     "presses": 28,
-     "seconds": 71,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 22,
-     "found": true,
-     "listens": 26,
-     "presses": 44,
-     "seconds": 105,
-     "leftAt": 1.3
-    },
-    {
-     "seed": 23,
-     "found": true,
-     "listens": 34,
-     "presses": 59,
-     "seconds": 129,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 24,
-     "found": true,
-     "listens": 28,
-     "presses": 35,
-     "seconds": 111,
-     "leftAt": 1.4
-    }
-   ]
-  },
-  "two ears, the deeper bell": {
-   "found": 24,
-   "of": 24,
-   "runs": [
-    {
-     "seed": 1,
-     "found": true,
-     "listens": 13,
-     "presses": 19,
-     "seconds": 62,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 2,
-     "found": true,
-     "listens": 16,
-     "presses": 27,
-     "seconds": 71,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 3,
-     "found": true,
-     "listens": 13,
-     "presses": 20,
-     "seconds": 63,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 4,
-     "found": true,
-     "listens": 17,
-     "presses": 25,
-     "seconds": 76,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 5,
-     "found": true,
-     "listens": 18,
-     "presses": 27,
-     "seconds": 80,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 6,
-     "found": true,
-     "listens": 17,
-     "presses": 27,
-     "seconds": 78,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 7,
-     "found": true,
-     "listens": 14,
-     "presses": 31,
-     "seconds": 69,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 8,
-     "found": true,
-     "listens": 17,
-     "presses": 35,
-     "seconds": 78,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 9,
-     "found": true,
-     "listens": 16,
-     "presses": 34,
-     "seconds": 77,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 10,
-     "found": true,
-     "listens": 21,
-     "presses": 36,
-     "seconds": 93,
-     "leftAt": 1.3
-    },
-    {
-     "seed": 11,
-     "found": true,
-     "listens": 28,
-     "presses": 44,
-     "seconds": 115,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 12,
-     "found": true,
-     "listens": 17,
-     "presses": 22,
-     "seconds": 82,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 13,
-     "found": true,
-     "listens": 19,
-     "presses": 31,
-     "seconds": 89,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 14,
-     "found": true,
-     "listens": 24,
-     "presses": 37,
-     "seconds": 104,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 15,
-     "found": true,
-     "listens": 25,
-     "presses": 34,
-     "seconds": 108,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 16,
-     "found": true,
-     "listens": 20,
-     "presses": 30,
-     "seconds": 94,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 17,
-     "found": true,
-     "listens": 11,
-     "presses": 25,
-     "seconds": 56,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 18,
-     "found": true,
-     "listens": 17,
-     "presses": 28,
-     "seconds": 74,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 19,
-     "found": true,
-     "listens": 16,
-     "presses": 27,
-     "seconds": 73,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 20,
-     "found": true,
-     "listens": 17,
-     "presses": 29,
-     "seconds": 76,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 21,
-     "found": true,
-     "listens": 15,
-     "presses": 28,
-     "seconds": 71,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 22,
-     "found": true,
-     "listens": 13,
-     "presses": 31,
-     "seconds": 66,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 23,
-     "found": true,
-     "listens": 22,
-     "presses": 43,
-     "seconds": 93,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 24,
-     "found": true,
-     "listens": 16,
-     "presses": 22,
-     "seconds": 75,
-     "leftAt": 1.4
-    }
-   ]
-  },
-  "one ear, facing makes it louder": {
-   "found": 24,
-   "of": 24,
-   "runs": [
-    {
-     "seed": 1,
-     "found": true,
-     "listens": 24,
-     "presses": 61,
-     "seconds": 96,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 2,
-     "found": true,
-     "listens": 25,
-     "presses": 70,
-     "seconds": 101,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 3,
-     "found": true,
-     "listens": 30,
-     "presses": 83,
-     "seconds": 118,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 4,
-     "found": true,
-     "listens": 24,
-     "presses": 66,
-     "seconds": 99,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 5,
-     "found": true,
-     "listens": 36,
-     "presses": 105,
-     "seconds": 141,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 6,
-     "found": true,
-     "listens": 31,
-     "presses": 88,
-     "seconds": 123,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 7,
-     "found": true,
-     "listens": 30,
-     "presses": 87,
-     "seconds": 120,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 8,
-     "found": true,
-     "listens": 30,
-     "presses": 86,
-     "seconds": 121,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 9,
-     "found": true,
-     "listens": 30,
-     "presses": 89,
-     "seconds": 120,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 10,
-     "found": true,
-     "listens": 36,
-     "presses": 102,
-     "seconds": 141,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 11,
-     "found": true,
-     "listens": 36,
-     "presses": 107,
-     "seconds": 143,
-     "leftAt": 1.4
-    },
-    {
-     "seed": 12,
-     "found": true,
-     "listens": 30,
-     "presses": 72,
-     "seconds": 121,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 13,
-     "found": true,
-     "listens": 36,
-     "presses": 93,
-     "seconds": 143,
-     "leftAt": 1.5
-    },
-    {
-     "seed": 14,
      "found": true,
      "listens": 42,
-     "presses": 114,
-     "seconds": 164,
-     "leftAt": 1.5
+     "seconds": 150,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 41,
+     "seconds": 147,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 44,
+     "seconds": 157,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 48,
+     "seconds": 168,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 52,
+     "seconds": 179,
+     "leftAt": 1.7
     },
     {
      "seed": 15,
      "found": true,
-     "listens": 36,
-     "presses": 93,
-     "seconds": 142,
-     "leftAt": 1.3
+     "listens": 47,
+     "seconds": 164,
+     "leftAt": 1.7
     },
     {
      "seed": 16,
      "found": true,
-     "listens": 37,
-     "presses": 102,
-     "seconds": 147,
-     "leftAt": 1.5
+     "listens": 61,
+     "seconds": 206,
+     "leftAt": 1.7
     },
     {
      "seed": 17,
      "found": true,
-     "listens": 19,
-     "presses": 51,
-     "seconds": 80,
-     "leftAt": 1.4
+     "listens": 66,
+     "seconds": 221,
+     "leftAt": 1.7
     },
     {
      "seed": 18,
      "found": true,
-     "listens": 30,
-     "presses": 92,
-     "seconds": 119,
-     "leftAt": 1.5
+     "listens": 52,
+     "seconds": 179,
+     "leftAt": 1.7
     },
     {
      "seed": 19,
      "found": true,
-     "listens": 25,
-     "presses": 73,
-     "seconds": 101,
-     "leftAt": 1.4
+     "listens": 64,
+     "seconds": 215,
+     "leftAt": 1.7
     },
     {
      "seed": 20,
      "found": true,
-     "listens": 24,
-     "presses": 68,
-     "seconds": 97,
-     "leftAt": 1.4
+     "listens": 53,
+     "seconds": 182,
+     "leftAt": 1.7
     },
     {
      "seed": 21,
      "found": true,
-     "listens": 30,
-     "presses": 89,
-     "seconds": 120,
-     "leftAt": 1.4
+     "listens": 41,
+     "seconds": 147,
+     "leftAt": 1.8
     },
     {
      "seed": 22,
      "found": true,
-     "listens": 25,
-     "presses": 80,
-     "seconds": 102,
-     "leftAt": 1.4
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "listens": 44,
+     "seconds": 157,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "listens": 47,
+     "seconds": 165,
+     "leftAt": 1.8
+    }
+   ]
+  },
+  "chapter 1, two ears, the deeper bell": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "listens": 34,
+     "seconds": 126,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "listens": 45,
+     "seconds": 158,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "listens": 42,
+     "seconds": 149,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "listens": 37,
+     "seconds": 134,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "listens": 46,
+     "seconds": 161,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "listens": 44,
+     "seconds": 155,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "listens": 38,
+     "seconds": 137,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "listens": 35,
+     "seconds": 129,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 37,
+     "seconds": 135,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 37,
+     "seconds": 135,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 34,
+     "seconds": 126,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 35,
+     "seconds": 129,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 32,
+     "seconds": 120,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 45,
+     "seconds": 158,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "listens": 45,
+     "seconds": 158,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "listens": 35,
+     "seconds": 128,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "listens": 43,
+     "seconds": 152,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "listens": 41,
+     "seconds": 146,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "listens": 40,
+     "seconds": 143,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "listens": 37,
+     "seconds": 134,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "listens": 41,
+     "seconds": 147,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "listens": 37,
+     "seconds": 135,
+     "leftAt": 1.7
     },
     {
      "seed": 23,
      "found": true,
      "listens": 36,
-     "presses": 111,
-     "seconds": 140,
-     "leftAt": 1.4
+     "seconds": 132,
+     "leftAt": 1.7
     },
     {
      "seed": 24,
      "found": true,
-     "listens": 30,
-     "presses": 74,
-     "seconds": 120,
-     "leftAt": 1.4
+     "listens": 36,
+     "seconds": 132,
+     "leftAt": 1.7
     }
    ]
   },
-  "control: the anklet is silent": {
+  "chapter 1, one ear, facing makes it louder": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "listens": 48,
+     "seconds": 169,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "listens": 54,
+     "seconds": 188,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "listens": 60,
+     "seconds": 208,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "listens": 54,
+     "seconds": 188,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "listens": 60,
+     "seconds": 208,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "listens": 66,
+     "seconds": 229,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "listens": 60,
+     "seconds": 208,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "listens": 54,
+     "seconds": 189,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 48,
+     "seconds": 169,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 54,
+     "seconds": 189,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 48,
+     "seconds": 169,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 66,
+     "seconds": 230,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 48,
+     "seconds": 169,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 66,
+     "seconds": 229,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "listens": 54,
+     "seconds": 188,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "listens": 54,
+     "seconds": 188,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "listens": 60,
+     "seconds": 208,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "listens": 66,
+     "seconds": 229,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "listens": 60,
+     "seconds": 208,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "listens": 60,
+     "seconds": 208,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "listens": 48,
+     "seconds": 169,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "listens": 72,
+     "seconds": 249,
+     "leftAt": 1.8
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "listens": 48,
+     "seconds": 169,
+     "leftAt": 1.7
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "listens": 66,
+     "seconds": 230,
+     "leftAt": 1.8
+    }
+   ]
+  },
+  "chapter 1, control: the anklet is silent": {
    "found": 0,
    "of": 24,
    "runs": [
     {
      "seed": 1,
      "found": false,
-     "listens": 42,
-     "presses": 60,
-     "seconds": 181,
-     "leftAt": 8.3
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 17
     },
     {
      "seed": 2,
      "found": false,
-     "listens": 40,
-     "presses": 59,
-     "seconds": 171,
-     "leftAt": 11.5
+     "listens": 143,
+     "seconds": 502,
+     "leftAt": 14.2
     },
     {
      "seed": 3,
      "found": false,
-     "listens": 41,
-     "presses": 61,
-     "seconds": 175,
-     "leftAt": 11.7
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 2.6
     },
     {
      "seed": 4,
      "found": false,
-     "listens": 41,
-     "presses": 61,
-     "seconds": 171,
-     "leftAt": 8.7
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 23.2
     },
     {
      "seed": 5,
      "found": false,
-     "listens": 41,
-     "presses": 78,
-     "seconds": 168,
-     "leftAt": 12.7
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 16.6
     },
     {
      "seed": 6,
      "found": false,
-     "listens": 41,
-     "presses": 108,
-     "seconds": 161,
-     "leftAt": 15.3
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 3.7
     },
     {
      "seed": 7,
      "found": false,
-     "listens": 40,
-     "presses": 108,
-     "seconds": 158,
-     "leftAt": 14.6
+     "listens": 144,
+     "seconds": 505,
+     "leftAt": 9
     },
     {
      "seed": 8,
      "found": false,
-     "listens": 41,
-     "presses": 70,
-     "seconds": 179,
-     "leftAt": 13
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 13.1
     },
     {
      "seed": 9,
      "found": false,
-     "listens": 40,
-     "presses": 65,
-     "seconds": 169,
-     "leftAt": 13.5
+     "listens": 143,
+     "seconds": 502,
+     "leftAt": 17.7
     },
     {
      "seed": 10,
      "found": false,
-     "listens": 42,
-     "presses": 88,
-     "seconds": 172,
-     "leftAt": 12.2
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 10.6
     },
     {
      "seed": 11,
      "found": false,
-     "listens": 41,
-     "presses": 88,
-     "seconds": 169,
-     "leftAt": 12.6
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 18.6
     },
     {
      "seed": 12,
      "found": false,
-     "listens": 40,
-     "presses": 56,
-     "seconds": 173,
-     "leftAt": 14.1
+     "listens": 142,
+     "seconds": 499,
+     "leftAt": 15.7
     },
     {
      "seed": 13,
      "found": false,
-     "listens": 42,
-     "presses": 60,
-     "seconds": 183,
-     "leftAt": 14.3
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 10.5
     },
     {
      "seed": 14,
      "found": false,
-     "listens": 42,
-     "presses": 60,
-     "seconds": 180,
-     "leftAt": 12.7
+     "listens": 143,
+     "seconds": 502,
+     "leftAt": 9.7
     },
     {
      "seed": 15,
      "found": false,
-     "listens": 42,
-     "presses": 69,
-     "seconds": 180,
-     "leftAt": 13.2
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 21
     },
     {
      "seed": 16,
      "found": false,
-     "listens": 41,
-     "presses": 70,
-     "seconds": 180,
-     "leftAt": 15.7
+     "listens": 143,
+     "seconds": 502,
+     "leftAt": 20.2
     },
     {
      "seed": 17,
      "found": false,
-     "listens": 41,
-     "presses": 78,
-     "seconds": 167,
-     "leftAt": 11.2
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 8.6
     },
     {
      "seed": 18,
      "found": false,
-     "listens": 42,
-     "presses": 125,
-     "seconds": 167,
-     "leftAt": 6.4
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 28
     },
     {
      "seed": 19,
      "found": false,
-     "listens": 41,
-     "presses": 76,
-     "seconds": 171,
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 19
+    },
+    {
+     "seed": 20,
+     "found": false,
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 10.3
+    },
+    {
+     "seed": 21,
+     "found": false,
+     "listens": 144,
+     "seconds": 505,
+     "leftAt": 15.9
+    },
+    {
+     "seed": 22,
+     "found": false,
+     "listens": 141,
+     "seconds": 496,
+     "leftAt": 18.9
+    },
+    {
+     "seed": 23,
+     "found": false,
+     "listens": 143,
+     "seconds": 502,
+     "leftAt": 18.3
+    },
+    {
+     "seed": 24,
+     "found": false,
+     "listens": 140,
+     "seconds": 493,
+     "leftAt": 14.3
+    }
+   ]
+  },
+  "chapter 2, by the ground underfoot": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "listens": 23,
+     "seconds": 38,
+     "leftAt": 14.6
+    }
+   ]
+  },
+  "chapter 5, two ears": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "listens": 11,
+     "seconds": 56,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "listens": 45,
+     "seconds": 166,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "listens": 20,
+     "seconds": 86,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "listens": 31,
+     "seconds": 127,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "listens": 45,
+     "seconds": 165,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "listens": 24,
+     "seconds": 98,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "listens": 29,
+     "seconds": 119,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "listens": 45,
+     "seconds": 164,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 22,
+     "seconds": 91,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 28,
+     "seconds": 116,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 35,
+     "seconds": 132,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 13,
+     "seconds": 62,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 28,
+     "seconds": 116,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 33,
+     "seconds": 126,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "listens": 12,
+     "seconds": 59,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "listens": 24,
+     "seconds": 103,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "listens": 33,
+     "seconds": 126,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "listens": 14,
+     "seconds": 64,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "listens": 30,
+     "seconds": 121,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "listens": 30,
+     "seconds": 117,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "listens": 31,
+     "seconds": 127,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "listens": 26,
+     "seconds": 108,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "listens": 31,
+     "seconds": 119,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "listens": 20,
+     "seconds": 92,
+     "leftAt": 1.5
+    }
+   ]
+  },
+  "chapter 5, two ears, the deeper bell": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "listens": 11,
+     "seconds": 56,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "listens": 25,
+     "seconds": 106,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "listens": 14,
+     "seconds": 68,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "listens": 24,
+     "seconds": 106,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "listens": 25,
+     "seconds": 105,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "listens": 18,
+     "seconds": 80,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "listens": 23,
+     "seconds": 101,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "listens": 26,
+     "seconds": 107,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 16,
+     "seconds": 73,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 18,
+     "seconds": 86,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 26,
+     "seconds": 105,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 13,
+     "seconds": 62,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 22,
+     "seconds": 98,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 17,
+     "seconds": 78,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "listens": 12,
+     "seconds": 59,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "listens": 18,
+     "seconds": 85,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "listens": 23,
+     "seconds": 96,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "listens": 14,
+     "seconds": 64,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "listens": 24,
+     "seconds": 103,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "listens": 21,
+     "seconds": 90,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "listens": 24,
+     "seconds": 106,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "listens": 18,
+     "seconds": 84,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "listens": 21,
+     "seconds": 89,
+     "leftAt": 1.3
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "listens": 22,
+     "seconds": 98,
+     "leftAt": 1.5
+    }
+   ]
+  },
+  "chapter 5, one ear, facing makes it louder": {
+   "found": 24,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": true,
+     "listens": 19,
+     "seconds": 80,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 2,
+     "found": true,
+     "listens": 43,
+     "seconds": 168,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 3,
+     "found": true,
+     "listens": 26,
+     "seconds": 105,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 4,
+     "found": true,
+     "listens": 42,
+     "seconds": 163,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 5,
+     "found": true,
+     "listens": 42,
+     "seconds": 163,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 6,
+     "found": true,
+     "listens": 25,
+     "seconds": 102,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 7,
+     "found": true,
+     "listens": 37,
+     "seconds": 146,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 8,
+     "found": true,
+     "listens": 37,
+     "seconds": 146,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 9,
+     "found": true,
+     "listens": 25,
+     "seconds": 102,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 10,
+     "found": true,
+     "listens": 43,
+     "seconds": 168,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 11,
+     "found": true,
+     "listens": 31,
+     "seconds": 124,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 12,
+     "found": true,
+     "listens": 24,
+     "seconds": 98,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 13,
+     "found": true,
+     "listens": 42,
+     "seconds": 164,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 14,
+     "found": true,
+     "listens": 30,
+     "seconds": 120,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 15,
+     "found": true,
+     "listens": 24,
+     "seconds": 98,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 16,
+     "found": true,
+     "listens": 31,
+     "seconds": 125,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 17,
+     "found": true,
+     "listens": 25,
+     "seconds": 102,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 18,
+     "found": true,
+     "listens": 24,
+     "seconds": 97,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 19,
+     "found": true,
+     "listens": 31,
+     "seconds": 124,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 20,
+     "found": true,
+     "listens": 25,
+     "seconds": 102,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 21,
+     "found": true,
+     "listens": 37,
+     "seconds": 147,
+     "leftAt": 1.5
+    },
+    {
+     "seed": 22,
+     "found": true,
+     "listens": 36,
+     "seconds": 142,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 23,
+     "found": true,
+     "listens": 25,
+     "seconds": 102,
+     "leftAt": 1.4
+    },
+    {
+     "seed": 24,
+     "found": true,
+     "listens": 37,
+     "seconds": 147,
+     "leftAt": 1.5
+    }
+   ]
+  },
+  "chapter 5, control: the anklet is silent": {
+   "found": 0,
+   "of": 24,
+   "runs": [
+    {
+     "seed": 1,
+     "found": false,
+     "listens": 48,
+     "seconds": 206,
+     "leftAt": 9.2
+    },
+    {
+     "seed": 2,
+     "found": false,
+     "listens": 49,
+     "seconds": 211,
+     "leftAt": 11.1
+    },
+    {
+     "seed": 3,
+     "found": false,
+     "listens": 50,
+     "seconds": 213,
+     "leftAt": 11.9
+    },
+    {
+     "seed": 4,
+     "found": false,
+     "listens": 53,
+     "seconds": 223,
+     "leftAt": 15.4
+    },
+    {
+     "seed": 5,
+     "found": false,
+     "listens": 56,
+     "seconds": 232,
+     "leftAt": 13.4
+    },
+    {
+     "seed": 6,
+     "found": false,
+     "listens": 49,
+     "seconds": 210,
+     "leftAt": 11
+    },
+    {
+     "seed": 7,
+     "found": false,
+     "listens": 48,
+     "seconds": 208,
+     "leftAt": 15.5
+    },
+    {
+     "seed": 8,
+     "found": false,
+     "listens": 47,
+     "seconds": 204,
+     "leftAt": 13.8
+    },
+    {
+     "seed": 9,
+     "found": false,
+     "listens": 52,
+     "seconds": 219,
+     "leftAt": 9.2
+    },
+    {
+     "seed": 10,
+     "found": false,
+     "listens": 57,
+     "seconds": 235,
+     "leftAt": 15.4
+    },
+    {
+     "seed": 11,
+     "found": false,
+     "listens": 62,
+     "seconds": 249,
+     "leftAt": 14.4
+    },
+    {
+     "seed": 12,
+     "found": false,
+     "listens": 49,
+     "seconds": 209,
+     "leftAt": 10
+    },
+    {
+     "seed": 13,
+     "found": false,
+     "listens": 48,
+     "seconds": 208,
+     "leftAt": 13.9
+    },
+    {
+     "seed": 14,
+     "found": false,
+     "listens": 51,
+     "seconds": 216,
+     "leftAt": 13
+    },
+    {
+     "seed": 15,
+     "found": false,
+     "listens": 51,
+     "seconds": 215,
+     "leftAt": 10.2
+    },
+    {
+     "seed": 16,
+     "found": false,
+     "listens": 50,
+     "seconds": 214,
+     "leftAt": 11.1
+    },
+    {
+     "seed": 17,
+     "found": false,
+     "listens": 48,
+     "seconds": 207,
+     "leftAt": 11.6
+    },
+    {
+     "seed": 18,
+     "found": false,
+     "listens": 62,
+     "seconds": 248,
+     "leftAt": 12.7
+    },
+    {
+     "seed": 19,
+     "found": false,
+     "listens": 52,
+     "seconds": 220,
      "leftAt": 12
     },
     {
      "seed": 20,
      "found": false,
-     "listens": 41,
-     "presses": 70,
-     "seconds": 178,
-     "leftAt": 12.3
+     "listens": 47,
+     "seconds": 204,
+     "leftAt": 8.9
     },
     {
      "seed": 21,
      "found": false,
-     "listens": 40,
-     "presses": 65,
-     "seconds": 169,
-     "leftAt": 9.2
+     "listens": 52,
+     "seconds": 220,
+     "leftAt": 15.8
     },
     {
      "seed": 22,
      "found": false,
-     "listens": 42,
-     "presses": 68,
-     "seconds": 178,
-     "leftAt": 12
+     "listens": 57,
+     "seconds": 235,
+     "leftAt": 14.5
     },
     {
      "seed": 23,
      "found": false,
-     "listens": 41,
-     "presses": 69,
-     "seconds": 175,
-     "leftAt": 12.6
+     "listens": 56,
+     "seconds": 231,
+     "leftAt": 6.3
     },
     {
      "seed": 24,
      "found": false,
-     "listens": 40,
-     "presses": 56,
-     "seconds": 173,
-     "leftAt": 11.3
+     "listens": 49,
+     "seconds": 211,
+     "leftAt": 14.1
     }
    ]
   }
@@ -798,7 +1578,7 @@
   {
    "far": 14,
    "deep": false,
-   "clearDb": 11.4
+   "clearDb": 11.2
   },
   {
    "far": 14,
@@ -808,7 +1588,7 @@
   {
    "far": 24,
    "deep": false,
-   "clearDb": 8.6
+   "clearDb": 8.4
   },
   {
    "far": 24,
