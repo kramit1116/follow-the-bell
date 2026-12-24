@@ -3,13 +3,24 @@
 import { far, stuck, whichWay, type Chapter } from '../engine.ts';
 import { random, type Wall } from '../world.ts';
 
-/** Where the three openings are, going north. */
-export const GAPS: [number, number][] = [[4, 6.5], [10, 12.5], [16, 18.5]];
+/** Where the three openings are, going north: never the same number of steps apart two nights running. */
+export function gapsFor(seed: number): [number, number][] {
+  const r = random(seed * 97 + 29);
+  const gaps: [number, number][] = [];
+  let from = 3;
+  for (let i = 0; i < 3; i++) {
+    const at = from + r() * (i ? 2.5 : 2);
+    gaps.push([at, at + 2.5]);
+    from = at + 2.5 + 2.5;
+  }
+  return gaps;
+}
 
 export function walls(seed: number): Chapter {
   // The wall is on the right some nights and on the left on others.
   const side = random(seed * 53 + 11)() < 0.5 ? -1 : 1;
   const x = (v: number) => v * side;
+  const GAPS = gapsFor(seed);
   const along = (at: number, from: number, to: number): Wall => ({ axis: 'x', at: x(at), from, to });
   const across = (at: number, a: number, b: number): Wall => ({ axis: 'y', at, from: Math.min(x(a), x(b)), to: Math.max(x(a), x(b)) });
   const list: Wall[] = [];
@@ -23,11 +34,12 @@ export function walls(seed: number): Chapter {
   // Behind the first two openings a yard with a far wall; the third is a passage.
   for (const [i, [a, b]] of GAPS.entries()) list.push(across(a, 2, 8), across(b, 2, 8), along(8, a, i === 2 ? a : b));
   list.push(across(24, -2, 2));
-  const home = { x: x(7), y: 17.25 };
+  const home = { x: x(7), y: (GAPS[2]![0] + GAPS[2]![1]) / 2 };
   return {
     n: 3,
     title: 'c3',
     bounds: { x0: side > 0 ? -1.8 : -9, x1: side > 0 ? 9 : 1.8, y0: -3, y1: 23.5 },
+    extras: [{ kind: 'gutter', at: { x: -x(2), y: 21 }, every: 4.3 }],
     walls: list,
     things: [{ kind: 'dog', at: { x: -x(30), y: 40 }, every: 9 }],
     ground: () => 'brick',

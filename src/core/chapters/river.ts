@@ -1,5 +1,5 @@
 // Chapter five: the river. Keep it on your left; a goat bolts, she runs after it, and you have lost her.
-import { far, stuck, towards, whichWay, type Chapter } from '../engine.ts';
+import { far, meetLine, stuck, towards, whichWay, type Chapter } from '../engine.ts';
 import { random } from '../world.ts';
 
 export const RIVER_X = -9;
@@ -16,6 +16,8 @@ export const river: Chapter = {
   river: RIVER_X,
   things: [{ kind: 'dog', at: { x: 12, y: -55 }, every: 8 }],
   ground: () => 'mud',
+  // Frogs along the bank, who stop when feet come near.
+  extras: [{ kind: 'frogs', at: { x: RIVER_X + 0.5, y: 24 }, every: 2.2, shy: 9 }],
   begin(seed) {
     const r = random(seed * 7919 + 3);
     const far = 14 + r() * 10;
@@ -50,6 +52,7 @@ export const river: Chapter = {
       }
     } else if (s.stage === 'lost') {
       // Being lost costs nothing: after a while the rain takes a breath, and later she comes part of the way.
+      meetLine(s, dt);
       const times = stuck(s, dt, 40, 'lost', s.girl);
       // Forty seconds: a breath in the rain and her bells. Eighty: which way. Two minutes: she comes part of the way.
       if (times) s.ringIn = 0.5;

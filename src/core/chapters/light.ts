@@ -1,6 +1,6 @@
 // Chapter one: the light goes. From the school verandah to the gate: a dripping tap, and her bell.
 // It teaches left, right, ahead and behind, and that a turn tells front from back.
-import { far, stuck, towards, whichWay, type Chapter, type Event, type State } from '../engine.ts';
+import { far, meetLine, stuck, towards, whichWay, type Chapter, type Event, type State } from '../engine.ts';
 import { random } from '../world.ts';
 
 export function light(seed: number): Chapter {
@@ -19,8 +19,17 @@ export function light(seed: number): Chapter {
     bounds: side > 0 ? { x0: -10, x1: 16, y0: -14, y1: 9 } : { x0: -16, x1: 10, y0: -14, y1: 9 },
     things: [{ kind: 'tap', at: tap, every: 1.4 }],
     ground: () => 'brick',
+    // The verandah's tin gutter, still emptying.
+    extras: [{ kind: 'gutter', at: { x: -5 * side, y: 6 }, every: 3.1 }],
     begin: () => ({ me: { x: 0, y: 0, heading: 0 }, girl: { x: 7 * side, y: 2 }, goal: { x: 7 * side, y: 2 }, stage: 'tap', say: 'lightStart' }),
     update(s, dt, emit, speaking) {
+      // The first time the feet stop, she shows that stillness is how one listens.
+      if (s.stage === 'tap' && !s.told && !s.walking && !speaking && s.still > 1 && s.time - s.still > 0.5) {
+        s.told = 1;
+        s.hush = 7;
+        s.ringIn = 1.5;
+        emit({ type: 'say', key: 'shh' });
+      }
       if (s.stage === 'tap') {
         help(s, dt, emit);
         if (far(s) < 1.8) {
@@ -37,6 +46,7 @@ export function light(seed: number): Chapter {
           s.ringIn = 0.5;
         }
       } else if (s.stage === 'gate') {
+        meetLine(s, dt);
         help(s, dt, emit);
         if (far(s) < 1.8) {
           s.stage = 'done';

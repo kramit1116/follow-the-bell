@@ -30,19 +30,21 @@ export function bridge(seed: number): Chapter {
     update(s, dt, emit) {
       const next = way.findIndex((p) => p.x === s.goal.x && p.y === s.goal.y);
       // She never gets further ahead than you can hear: she waits, and calls.
+      const arrived = () => s.girl.x === end.x && s.girl.y === end.y;
       if (far(s) < 4.5) {
         s.girl = towards(s.girl, s.goal, 1.4 * dt);
-        s.stuck = 0;
+        // Once she is across and waiting, standing near her is not getting on.
+        if (!arrived()) s.stuck = 0;
         if (s.girl.x === s.goal.x && s.girl.y === s.goal.y && next < way.length - 1) s.goal = { ...way[next + 1]! };
       }
       // While she is waiting for you she calls, and before long says where she is.
-      if (far(s) >= 4.5 || (s.girl.x === end.x && s.girl.y === end.y)) {
+      if (far(s) >= 4.5 || arrived()) {
         const before = Math.floor(s.stuck / 40);
         s.stuck += dt;
         const times = Math.floor(s.stuck / 40);
         if (times > before) emit({ type: 'say', key: times === 1 ? 'bridgeWait' : whichWay(s, s.girl) });
       }
-      if (Math.hypot(s.me.x - end.x, s.me.y - end.y) < 2.2 && s.girl.x === end.x && s.girl.y === end.y) {
+      if (Math.hypot(s.me.x - end.x, s.me.y - end.y) < 2.2 && arrived()) {
         s.stage = 'done';
         s.walking = false;
         emit({ type: 'hand' });

@@ -19,6 +19,8 @@ export function home(seed: number): Chapter {
       { axis: 'y', at: door.y, from: door.x + DOOR / 2, to: 16 },
     ],
     things: [{ kind: 'tap', at: pump, every: 1.4 }],
+    // Far off, a wedding has a generator and will have its music, power or no power.
+    extras: [{ kind: 'wedding', at: { x: -pump.x * 4, y: 45 }, every: 2.4 }],
     ground: (p) => (Math.hypot(p.x - pump.x, p.y - pump.y) < 3 ? 'brick' : 'mud'),
     begin: () => ({ me: { x: 0, y: 0, heading: 0 }, girl: { x: 0, y: -1.2 }, goal: door, stage: 'pump', say: 'homeStart' }),
     update(s, dt, emit) {
@@ -31,7 +33,9 @@ export function home(seed: number): Chapter {
         s.stage = 'door';
         s.walking = false;
         emit({ type: 'say', key: 'atPump' });
-      } else if (s.stage === 'door' && s.me.y > door.y + 0.5) {
+      }
+      // Coming through your own door is home, whether or not the pump was found first.
+      if (s.me.y > door.y + 0.5) {
         s.stage = 'done';
         s.walking = false;
         emit({ type: 'say', key: 'atHome' });

@@ -33,18 +33,24 @@ export interface State {
   stuck: number;
   /** Seconds since the feet left the path, or whether they are in a wrong yard. */
   off: number;
+  /** How often something that is said only the first time has happened. */
+  told: number;
+  /** Seconds left of an extra hush in the rain, when she asks you to listen. */
+  hush: number;
 }
 
 export type Action = 'left' | 'right' | 'walk' | 'clap';
 
 export type Event =
   | { type: 'ring'; delay: number }
-  | { type: 'bark' | 'drip' | 'bleat' | 'splash' | 'hedge' | 'thud' | 'rail' | 'clap' | 'turn' | 'hand' }
+  | { type: 'bark' | 'drip' | 'gutter' | 'frogs' | 'wedding' | 'bleat' | 'splash' | 'hedge' | 'thud' | 'rail' | 'clap' | 'turn' | 'hand' }
   | { type: 'step'; ground: Ground }
   | { type: 'say'; key: Key };
 
 /** Something that makes a sound where it stands. */
 export interface Thing { kind: 'dog' | 'tap'; at: Point; every: number }
+/** More of the village: each keeps its own time, and frogs fall silent when someone comes near. */
+export interface Extra { kind: 'gutter' | 'frogs' | 'wedding'; at: Point; every: number; shy?: number }
 
 export interface Chapter {
   n: number;
@@ -57,6 +63,7 @@ export interface Chapter {
   /** Water that never stops roaring, from these places. */
   roar?: Point[];
   things: Thing[];
+  extras?: Extra[];
   ground(p: Point): Ground;
   begin(seed: number): { me: Listener; girl: Point; goal: Point; stage: string; say: Key };
   /** A rail that the feet cannot pass. */
@@ -102,6 +109,17 @@ export function stuck(s: State, dt: number, every: number, aim: string, to: Poin
   return now > before ? now : 0;
 }
 
+/**
+ * Turning is by thirty degrees, so from far off the nearest heading can pass well beside her. Someone walking
+ * nearly at her finds she has stepped onto their line.
+ */
+export function meetLine(s: State, dt: number) {
+  const { far: d, angle } = bearing(s.me, s.girl);
+  if (!s.walking || Math.abs(angle) > 20 || d > 9 || d < 1) return;
+  const a = (s.me.heading * Math.PI) / 180;
+  s.girl = towards(s.girl, { x: s.me.x + Math.sin(a) * d, y: s.me.y + Math.cos(a) * d }, 0.7 * dt);
+}
+
 /** What she says about where a place lies, for someone facing as they are now. */
 export function whichWay(s: State, to: Point): Key {
   const { angle } = bearing(s.me, to);
@@ -111,7 +129,7 @@ export function whichWay(s: State, to: Point): Key {
 export function start(chapter: Chapter, seed: number): { state: State; events: Event[] } {
   const b = chapter.begin(seed);
   return {
-    state: { chapter: chapter.n, seed, me: b.me, girl: b.girl, goal: b.goal, stage: b.stage, walking: false, still: 0, time: 0, ringIn: 0.6, thingIn: 3, stepIn: 0, aim: '', closest: Infinity, stuck: 0, off: 0 },
+    state: { chapter: chapter.n, seed, me: b.me, girl: b.girl, goal: b.goal, stage: b.stage, walking: false, still: 0, time: 0, ringIn: 0.6, thingIn: 3, stepIn: 0, aim: '', closest: Infinity, stuck: 0, off: 0, told: 0, hush: 0 },
     events: [{ type: 'say', key: b.say }],
   };
 }
@@ -119,7 +137,7 @@ export function start(chapter: Chapter, seed: number): { state: State; events: E
 /** How much of the rain is heard: standing still, the world opens. */
 export const rainLevel = (s: State) =>
   // Someone who has been stuck a while gets a breath in the rain, four seconds long.
-  s.stuck >= 40 && s.stuck % 40 < 4 ? 0.15 : s.walking ? 1 : 1 - 0.6 * Math.min(1, s.still / 3);
+  s.hush > 0 ? 0.15 : s.stuck >= 40 && s.stuck % 40 < 4 ? 0.15 : s.walking ? 1 : 1 - 0.6 * Math.min(1, s.still / 3);
 
 /** While `speaking`, nothing that matters is sounded, so that no bell is lost under a voice. */
 export function step(chapter: Chapter, from: State, action: Action | null, dt: number, speaking = false): { state: State; events: Event[] } {
@@ -141,6 +159,7 @@ export function step(chapter: Chapter, from: State, action: Action | null, dt: n
   }
 
   s.time += dt;
+  s.hush = Math.max(0, s.hush - dt);
   s.still = s.walking ? 0 : s.still + dt;
 
   if (s.walking) {
@@ -197,15 +216,19 @@ export function step(chapter: Chapter, from: State, action: Action | null, dt: n
       s.thingIn = thing.every;
     }
   }
+  for (const x of chapter.extras ?? []) {
+    const due = Math.floor(s.time / x.every) > Math.floor((s.time - dt) / x.every);
+    if (due && !speaking && (!x.shy || bearing(s.me, x.at).far > x.shy)) emit({ type: x.kind });
+  }
   return { state: s, events };
 }
 
-export interface Reach { kind: 'bell' | 'dog' | 'tap' | 'river' | 'roar'; angle: number; far: number; /** Which of the river's or the roar's places. */ part?: number }
+export interface Reach { kind: 'bell' | 'dog' | 'tap' | 'gutter' | 'frogs' | 'wedding' | 'river' | 'roar'; angle: number; far: number; /** Which of the river's or the roar's places. */ part?: number }
 
 /** Everything that reaches the head, from where. Sound, light and tests all read this one list. */
 export function reaches(chapter: Chapter, s: State): Reach[] {
   const list: Reach[] = [{ kind: 'bell', ...bearing(s.me, s.girl) }];
-  for (const t of chapter.things) list.push({ kind: t.kind, ...bearing(s.me, t.at) });
+  for (const t of [...chapter.things, ...(chapter.extras ?? [])]) list.push({ kind: t.kind, ...bearing(s.me, t.at) });
   chapter.roar?.forEach((at, part) => list.push({ kind: 'roar', part, ...bearing(s.me, at) }));
   // A river is long, so it is heard from three places along its near bank.
   if (chapter.river !== undefined) [-14, 0, 14].forEach((along, part) => list.push({ kind: 'river', part, ...bearing(s.me, { x: chapter.river!, y: s.me.y + along }) }));

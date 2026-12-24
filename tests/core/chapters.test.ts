@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { underfoot, groundFor } from '../../src/core/chapters/underfoot.ts';
+import { gapsFor } from '../../src/core/chapters/walls.ts';
+// @ts-expect-error a plain script shared with the tools
+import { stubborn } from '../../tools/stubborn.mjs';
 import { EDGE, BOUNDS } from '../../src/core/chapters/river.ts';
 import { far, rainLevel, reaches, start, step, type Action, type Chapter, type Event, type State } from '../../src/core/engine.ts';
 import { after, chapter, NUMBERS } from '../../src/core/story.ts';
@@ -82,8 +85,9 @@ describe('walls', () => {
       const { c, s } = begin(3, seed);
       const side = Math.sign(s.girl.x);
       hands.add(side);
-      let x = go(c, s, () => ({ x: 0, y: 17.3 }), (v) => v.me.y >= 17);
-      x = go(c, x, () => ({ x: 6 * side, y: 17.25 }), (v) => v.stage !== 'lane');
+      const [a, b] = gapsFor(seed)[2]!, mid = (a + b) / 2;
+      let x = go(c, s, () => ({ x: 0, y: mid }), (v) => Math.abs(v.me.y - mid) < 0.4);
+      x = go(c, x, () => ({ x: 6 * side, y: mid }), (v) => v.stage !== 'lane');
       expect(x.stage, `seed ${seed}`).toBe('found');
       expect(go(c, x, (v) => v.girl, (v) => v.stage === 'done').stage).toBe('done');
     }
@@ -239,7 +243,7 @@ describe('the river', () => {
 
   it('tells sound, light and tests the same things', () => {
     const { c, s } = lost(1);
-    expect(reaches(c, s).map((x) => x.kind)).toEqual(['bell', 'dog', 'river', 'river', 'river']);
+    expect(reaches(c, s).map((x) => x.kind)).toEqual(['bell', 'dog', 'frogs', 'river', 'river', 'river']);
   });
 });
 
@@ -292,7 +296,8 @@ describe('someone who is lost', () => {
     expect(run(c, s, 55).events.some((e) => e.type === 'ring')).toBe(true);
     // Walk into the first yard, listening to everything said on the way.
     const side = Math.sign(s.girl.x);
-    let state: State = { ...s, me: { x: 0, y: 5.25, heading: side > 0 ? 90 : 270 } };
+    const [a, b] = gapsFor(1)[0]!;
+    let state: State = { ...s, me: { x: 0, y: (a + b) / 2, heading: side > 0 ? 90 : 270 } };
     state = press(c, state, 'walk');
     const r = run(c, state, 6);
     expect(says(r.events).filter((k) => k === 'wrongYard')).toEqual(['wrongYard']);
@@ -336,5 +341,77 @@ describe('the words', () => {
         for (const sentence of text.split(/[।.?!]/)) expect(sentence.trim().split(/\s+/).length, `${key}: ${sentence}`).toBeLessThanOrEqual(12);
       }
     }
+  });
+});
+
+describe('what the second look found', () => {
+  it('is home when you come through your own door, pump or no pump', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { c, s } = begin(7, seed);
+      const [left, right] = c.walls!;
+      const door = { x: (left!.to + right!.from) / 2, y: left!.at };
+      let x = go(c, s, () => ({ x: door.x, y: door.y - 1.2 }), (v) => Math.hypot(v.me.x - door.x, v.me.y - door.y + 1.2) < 0.5);
+      x = go(c, x, () => ({ x: door.x, y: door.y + 2 }), (v) => v.stage === 'done');
+      expect(x.stage, `seed ${seed}`).toBe('done');
+    }
+  });
+
+  it('speaks to someone standing a few steps short of her at the far end of the bridge', () => {
+    const { c, s } = begin(6, 2);
+    // Bring her to the far end by going with her, then stand back.
+    let x = go(c, s, (v) => v.girl, (v) => v.girl.y >= 33.9);
+    x = { ...x, me: { ...x.me, x: x.girl.x, y: x.girl.y - 3 }, walking: false, stage: 'led', stuck: 0 };
+    expect(says(run(c, x, 90).events).length).toBeGreaterThan(0);
+  });
+
+  it('tries a stalled render again, and gives up in the end', async () => {
+    let calls = 0;
+    const slowOnce = () => (++calls === 1 ? new Promise(() => {}) : Promise.resolve('sound'));
+    await expect(stubborn(slowOnce, 20)).resolves.toBe('sound');
+    await expect(stubborn(() => new Promise(() => {}), 20)).rejects.toThrow('stalled');
+  });
+});
+
+describe('asking for what was taught', () => {
+  it('moves the openings from night to night, and keeps room for the feet between them', () => {
+    const counts = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const gaps = gapsFor(seed);
+      expect(gaps[0]![0]).toBeGreaterThanOrEqual(3);
+      expect(gaps[2]![1]).toBeLessThan(23.5);
+      for (let i = 1; i < 3; i++) expect(gaps[i]![0] - gaps[i - 1]![1]).toBeGreaterThanOrEqual(2.5);
+      counts.add(String(Math.round(gaps[2]![0])));
+    }
+    expect(counts.size).toBeGreaterThan(3);
+  });
+
+  it('names the ground the first time only, unless the feet stay astray', () => {
+    const { c, s } = begin(2, 1);
+    const side = Math.sign(s.goal.x);
+    // Onto the grass, back, and onto it again.
+    const grass = { x: -3 * side, y: 3, heading: 0 }, brick = { x: 0, y: 3, heading: 0 };
+    const first = run(c, { ...s, me: grass }, 4);
+    expect(says(first.events)).toEqual(['onGrass']);
+    const back = run(c, { ...first.state, me: brick }, 2).state;
+    const again = run(c, { ...back, me: grass }, 10);
+    expect(says(again.events)).toEqual([]);
+    expect(says(run(c, again.state, 5).events)).toEqual(['onGrass']);
+  });
+
+  it('shows once that standing still opens the night', () => {
+    const { c, s } = begin(1, 2);
+    const walked = run(c, press(c, s, 'walk'), 2).state;
+    const stopped = run(c, press(c, walked, 'walk'), 1.5);
+    expect(says(stopped.events)).toContain('shh');
+    expect(rainLevel(stopped.state)).toBeLessThan(0.2);
+    const again = run(c, press(c, run(c, press(c, stopped.state, 'walk'), 1).state, 'walk'), 6);
+    expect(says(again.events)).not.toContain('shh');
+  });
+
+  it('lets her step onto the line of someone walking nearly at her from far off', () => {
+    const { c, s } = begin(5, 1);
+    const astray: State = { ...s, stage: 'lost', me: { x: 0, y: 0, heading: 0 }, girl: { x: 2, y: 9 }, walking: true };
+    const after = run(c, astray, 4).state;
+    expect(Math.abs(after.girl.x - after.me.x)).toBeLessThan(0.6);
   });
 });

@@ -44,6 +44,7 @@ export function underfoot(seed: number): Chapter {
     title: 'c2',
     bounds: { x0: -15, x1: 15, y0: -5, y1: 24 },
     things: [{ kind: 'dog', at: { x: 10 * sideOf(seed), y: 45 }, every: 7 }],
+    extras: [{ kind: 'frogs', at: { x: -9 * sideOf(seed), y: 8 }, every: 1.9, shy: 8 }],
     ground: (p) => groundFor(seed, p),
     begin() {
       return { me: { x: 0, y: 0, heading: 0 }, girl: { x: 0, y: -1.2 }, goal: mirror(END, sideOf(seed)), stage: 'path', say: 'pathStart' };
@@ -52,7 +53,12 @@ export function underfoot(seed: number): Chapter {
       const under = groundFor(seed, s.me);
       const wasOff = s.off;
       s.off = under === 'brick' ? 0 : s.off + dt;
-      if (s.off > 2.5 && wasOff <= 2.5) emit({ type: 'say', key: under === 'grass' ? 'onGrass' : under === 'mud' ? 'onMud' : 'onGravel' });
+      // She names the ground the first time. After that the feet must listen, and she speaks only if they do not.
+      const named = () => emit({ type: 'say', key: under === 'grass' ? 'onGrass' : under === 'mud' ? 'onMud' : 'onGravel' });
+      if (s.off > 2.5 && wasOff <= 2.5 && !s.told) {
+        s.told = 1;
+        named();
+      } else if (s.off > 12 && wasOff <= 12) named();
       // Someone who is getting nowhere is told which way the path goes.
       const next = onward(seed, s);
       if (stuck(s, dt, 40, next.aim, next.to)) emit({ type: 'say', key: whichWay(s, next.to) });
