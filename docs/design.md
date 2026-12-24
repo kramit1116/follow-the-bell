@@ -10,13 +10,19 @@ Hindi name **घुंघरू के पीछे**.
 
 Equal terms is a rule, not a kindness: **nothing on the screen may tell more than the ears get**, and no control may need sight, two hands, speed or a held finger.
 
+## As built
+
+Six chapters, not seven: chapter 4, the roofs and the kinds of rain, was cut (see Risks). There is no "drag to turn" or
+turning with the phone, no lightning, frogs, generator or thunder, and no settings page: the check by ear and the first
+screen hold the choices. The sections below are the design as first written.
+
 ## The moment
 
 Rain. A river on your left, a dog far behind. You have lost your sister. You walk, and hear only rain and your own feet. You stop. The rain seems to thin, and there, very faint, on the right: her anklet. You turn. Now it is in the middle.
 
 ## What the prototype showed
 
-`prototype/`: a page to try, and a bot that is given nothing but the two ear signals. No person has heard it; I have only measured it and looked at it.
+A prototype (in the history at `a0d10b3`): a page to try, and a bot that was given nothing but the two ear signals. No person has heard it; I have only measured it and looked at it.
 
 | 16 random starts, the bell 14 to 24 m away | Found |
 |---|---|
