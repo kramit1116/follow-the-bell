@@ -16,5 +16,8 @@ export function bearing(me: Listener, to: Point): Bearing {
 /** A small seeded generator, so a night can be played again and a test can name it. */
 export function random(seed: number) {
   let s = seed % 2147483647 || 1;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  // The first draw from a small seed is always small: throw it away.
+  next();
+  return next;
 }

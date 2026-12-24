@@ -1,0 +1,178 @@
+// What every chapter shares: turning, walking, the ground underfoot, the rain that thins when you stand still,
+// and when her anklet sounds. Pure: the same state, action and time give the same next state.
+import type { Key } from '../strings.ts';
+import { bearing, type Listener, type Point, type Wall } from './world.ts';
+
+export const SPEED = 1.1;
+export const TURN = 30;
+
+export type Ground = 'brick' | 'mud' | 'grass' | 'gravel';
+export interface Rect { x0: number; x1: number; y0: number; y1: number }
+export const inside = (p: Point, r: Rect) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1;
+
+export interface State {
+  chapter: number;
+  seed: number;
+  me: Listener;
+  girl: Point;
+  /** Where the chapter is in its story. Every chapter ends at 'done'. */
+  stage: string;
+  /** Where she is going next, when the chapter sends her somewhere. */
+  goal: Point;
+  walking: boolean;
+  /** Seconds since the feet stopped. */
+  still: number;
+  time: number;
+  /** Seconds to the next thing each voice does. */
+  ringIn: number;
+  thingIn: number;
+  stepIn: number;
+  /** For helping someone who is stuck: the closest they have come, and how long ago they last came closer. */
+  closest: number;
+  stuck: number;
+  /** Seconds since the feet left the path. */
+  off: number;
+}
+
+export type Action = 'left' | 'right' | 'walk' | 'clap';
+
+export type Event =
+  | { type: 'ring'; delay: number }
+  | { type: 'bark' | 'drip' | 'bleat' | 'splash' | 'hedge' | 'clap' | 'turn' | 'hand' }
+  | { type: 'step'; ground: Ground }
+  | { type: 'say'; key: Key };
+
+/** Something that makes a sound where it stands. */
+export interface Thing { kind: 'dog' | 'tap'; at: Point; every: number }
+
+export interface Chapter {
+  n: number;
+  title: Key;
+  bounds: Rect;
+  /** A river runs north to south here; the feet stop at its soft edge. */
+  river?: number;
+  walls?: Wall[];
+  things: Thing[];
+  ground(p: Point): Ground;
+  begin(seed: number): { me: Listener; girl: Point; goal: Point; stage: string; say: Key };
+  /** Moves her and the story on. */
+  update(s: State, dt: number, emit: (e: Event) => void): void;
+  /** How her anklet sounds now: calling from where she stands, step by step as she walks, or not at all. */
+  anklet(s: State): 'calling' | 'walking' | null;
+}
+
+export const far = (s: State) => bearing(s.me, s.girl).far;
+
+export function towards(from: Point, to: Point, metres: number): Point {
+  const d = Math.hypot(to.x - from.x, to.y - from.y);
+  if (d <= metres) return { x: to.x, y: to.y };
+  return { x: from.x + ((to.x - from.x) / d) * metres, y: from.y + ((to.y - from.y) / d) * metres };
+}
+
+/** Counts how long since they last came a metre closer. True once, when `after` seconds have passed. */
+export function stuck(s: State, dt: number, after: number): boolean {
+  const d = far(s);
+  if (d < s.closest - 1) {
+    s.closest = d;
+    s.stuck = 0;
+    return false;
+  }
+  s.stuck += dt;
+  return s.stuck > after && s.stuck - dt <= after;
+}
+
+export function start(chapter: Chapter, seed: number): { state: State; events: Event[] } {
+  const b = chapter.begin(seed);
+  return {
+    state: { chapter: chapter.n, seed, me: b.me, girl: b.girl, goal: b.goal, stage: b.stage, walking: false, still: 0, time: 0, ringIn: 0.6, thingIn: 3, stepIn: 0, closest: Infinity, stuck: 0, off: 0 },
+    events: [{ type: 'say', key: b.say }],
+  };
+}
+
+/** How much of the rain is heard: standing still, the world opens. */
+export const rainLevel = (s: State) =>
+  // Someone who has been stuck a while gets a breath in the rain, four seconds long.
+  s.stuck > 40 && s.stuck < 44 ? 0.15 : s.walking ? 1 : 1 - 0.6 * Math.min(1, s.still / 3);
+
+/** While `speaking`, nothing that matters is sounded, so that no bell is lost under a voice. */
+export function step(chapter: Chapter, from: State, action: Action | null, dt: number, speaking = false): { state: State; events: Event[] } {
+  const s: State = { ...from, me: { ...from.me }, girl: { ...from.girl } };
+  const events: Event[] = [];
+  const emit = (e: Event) => events.push(e);
+  if (s.stage === 'done') return { state: s, events };
+
+  if (action === 'left' || action === 'right') {
+    s.me.heading = (s.me.heading + (action === 'left' ? -TURN : TURN) + 360) % 360;
+    emit({ type: 'turn' });
+  } else if (action === 'walk') {
+    s.walking = !s.walking;
+    s.stepIn = 0;
+  } else if (action === 'clap') {
+    emit({ type: 'clap' });
+    // She answers a clap, if she can hear it.
+    if (chapter.anklet(s) === 'calling' && far(s) < 30) s.ringIn = Math.min(s.ringIn, 0.7);
+  }
+
+  s.time += dt;
+  s.still = s.walking ? 0 : s.still + dt;
+
+  if (s.walking) {
+    const a = (s.me.heading * Math.PI) / 180;
+    s.me.x += Math.sin(a) * SPEED * dt;
+    s.me.y += Math.cos(a) * SPEED * dt;
+    s.stepIn -= dt;
+    if (s.stepIn <= 0) {
+      emit({ type: 'step', ground: chapter.ground(s.me) });
+      s.stepIn = 0.55;
+    }
+    const edge = chapter.river === undefined ? -Infinity : chapter.river + 1.5;
+    const b = chapter.bounds;
+    if (s.me.x < edge) {
+      s.me.x = edge;
+      s.walking = false;
+      emit({ type: 'splash' });
+    }
+    if (s.me.x < b.x0 || s.me.x > b.x1 || s.me.y < b.y0 || s.me.y > b.y1) {
+      s.me.x = Math.max(b.x0, Math.min(b.x1, s.me.x));
+      s.me.y = Math.max(b.y0, Math.min(b.y1, s.me.y));
+      s.walking = false;
+      emit({ type: 'hedge' });
+    }
+  }
+
+  chapter.update(s, dt, emit);
+
+  // Her anklet. Three strokes and a rest while she stands; with every few steps while she moves.
+  s.ringIn -= dt;
+  if (s.ringIn <= 0 && !speaking) {
+    const how = chapter.anklet(s);
+    if (how === 'calling') {
+      emit({ type: 'ring', delay: 0 });
+      emit({ type: 'ring', delay: 0.4 });
+      emit({ type: 'ring', delay: 0.8 });
+      s.ringIn = 2.8;
+    } else if (how === 'walking') {
+      emit({ type: 'ring', delay: 0 });
+      s.ringIn = 0.56;
+    }
+  }
+  s.thingIn -= dt;
+  if (s.thingIn <= 0 && !speaking) {
+    for (const thing of chapter.things) {
+      emit({ type: thing.kind === 'dog' ? 'bark' : 'drip' });
+      s.thingIn = thing.every;
+    }
+  }
+  return { state: s, events };
+}
+
+export interface Reach { kind: 'bell' | 'dog' | 'tap' | 'river'; angle: number; far: number; /** Which of the river's three places. */ part?: number }
+
+/** Everything that reaches the head, from where. Sound, light and tests all read this one list. */
+export function reaches(chapter: Chapter, s: State): Reach[] {
+  const list: Reach[] = [{ kind: 'bell', ...bearing(s.me, s.girl) }];
+  for (const t of chapter.things) list.push({ kind: t.kind, ...bearing(s.me, t.at) });
+  // A river is long, so it is heard from three places along its near bank.
+  if (chapter.river !== undefined) [-14, 0, 14].forEach((along, part) => list.push({ kind: 'river', part, ...bearing(s.me, { x: chapter.river!, y: s.me.y + along }) }));
+  return list;
+}

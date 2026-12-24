@@ -1,6 +1,7 @@
 // The page: a first screen, a check by ear, and then four large places to press in the dark.
 // The rules are in core/, the sound in sound/.
-import { begin, rainLevel, reaches, step, type Action, type Event, type State } from '../core/river.ts';
+import { rainLevel, reaches, start as startChapter, step, type Action, type Chapter, type Event, type State } from '../core/engine.ts';
+import { after, chapter as chapterOf, NUMBERS } from '../core/story.ts';
 import { say, type Key, type Lang } from '../strings.ts';
 import { makeNight, type Night } from '../sound/night.ts';
 import { button, h } from './dom.ts';
@@ -10,10 +11,10 @@ const query = new URLSearchParams(location.search);
 const fixedSeed = Number(query.get('seed')) || 0;
 const speed = Math.max(1, Number(query.get('speed')) || 1);
 
-interface Kept { lang: Lang; reader: boolean; deep: boolean; oneEar: boolean }
+interface Kept { lang: Lang; reader: boolean; deep: boolean; oneEar: boolean; chapter: number }
 const KEY = 'follow-the-bell';
 function load(): Kept {
-  const first: Kept = { lang: navigator.language.startsWith('en') ? 'en' : 'hi', reader: false, deep: false, oneEar: false };
+  const first: Kept = { lang: navigator.language.startsWith('en') ? 'en' : 'hi', reader: false, deep: false, oneEar: false, chapter: 1 };
   try { return { ...first, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Kept>) }; } catch { return first; }
 }
 
@@ -28,11 +29,13 @@ export function start(root: HTMLElement) {
   let ctx: AudioContext | undefined;
   let night: Night | undefined;
   let state: State;
+  let chapter: Chapter;
+  let began = 1;
   let seed = 1;
   let timer = 0;
   let last = 0;
   let speaking = 0; // seconds of speech still to come
-  let said: Key = 'riverStart';
+  let said: Key = 'lightStart';
   let paused = false;
 
   const live = h('p', { class: 'sr', 'aria-live': 'assertive' });
@@ -100,8 +103,9 @@ export function start(root: HTMLElement) {
     screen(h('div', { class: 'page' },
       h('h1', {}, t('title')),
       h('p', {}, t('intro')),
-      button(t('begin'), () => { keep({ reader: false }); check(); }, { id: 'begin', class: 'main' }),
+      button(kept.chapter > 1 ? `${t('cont')}: ${t(`c${kept.chapter}` as Key)}` : t('begin'), () => { keep({ reader: false }); check(); }, { id: 'begin', class: 'main' }),
       button(t('beginReader'), () => { keep({ reader: true }); check(); }, { id: 'begin-reader' }),
+      kept.chapter > 1 && button(t('fromStart'), () => { keep({ chapter: 1 }); first(); document.getElementById('begin')!.focus(); }, { id: 'from-start' }),
       button(t('otherLang'), () => { keep({ lang: kept.lang === 'hi' ? 'en' : 'hi' }); first(); document.getElementById('lang')!.focus(); }, { id: 'lang', lang: kept.lang === 'hi' ? 'en' : 'hi' })));
   }
 
@@ -144,25 +148,26 @@ export function start(root: HTMLElement) {
       if (e.type === 'ring') n.ring(at + e.delay);
       else if (e.type === 'say') tell(e.key);
       else if (e.type === 'clap') n.clap(at, state.me);
+      else if (e.type === 'step') n.step(at, e.ground);
       else n[e.type](at);
     }
   }
 
   function advance(action: Action | null, dt: number) {
-    const r = step(state, action, dt, speaking > 0);
+    const r = step(chapter, state, action, dt, speaking > 0);
     state = r.state;
     if (speaking > 0) {
       speaking = Math.max(0, speaking - dt);
       if (speaking === 0) night!.duck(false);
     }
-    night!.place(reaches(state));
+    night!.place(reaches(chapter, state));
     night!.rain(rainLevel(state), state.walking ? 0.3 : 1);
     sound(r.events);
     const walk = document.getElementById('walk');
     walk?.setAttribute('aria-pressed', String(state.walking));
     document.body.dataset.at = `${state.me.x.toFixed(1)} ${state.me.y.toFixed(1)} ${state.me.heading} ${state.girl.x.toFixed(1)} ${state.girl.y.toFixed(1)}`;
-    document.body.dataset.phase = state.phase;
-    if (state.phase === 'found' && speaking === 0) end();
+    document.body.dataset.stage = state.stage;
+    if (state.stage === 'done' && speaking === 0) end();
   }
 
   const act = (a: Action) => { if (!paused && night) advance(a, 0); };
@@ -176,21 +181,23 @@ export function start(root: HTMLElement) {
       last = now;
       if (paused) return;
       // Small steps, so that a fast test walks the same path as a slow player.
-      for (let left = dt; left > 0 && state.phase !== 'found'; left -= 0.1) advance(null, Math.min(0.1, left));
-      if (state.phase === 'found') advance(null, 0.05 * speed);
+      for (let left = dt; left > 0 && state.stage !== 'done'; left -= 0.1) advance(null, Math.min(0.1, left));
+      if (state.stage === 'done') advance(null, 0.05 * speed);
     }, 50);
   }
 
   function play() {
     stop();
     seed = fixedSeed || 1 + Math.floor(Math.random() * 100000);
+    began = NUMBERS.includes(Number(query.get('chapter')) as 1) ? Number(query.get('chapter')) : kept.chapter;
+    chapter = chapterOf(began, seed);
     fresh();
     paused = false;
-    const began = begin(seed);
-    state = began.state;
+    const opening = startChapter(chapter, seed);
+    state = opening.state;
     showPlay();
-    night!.place(reaches(state), true);
-    sound(began.events);
+    night!.place(reaches(chapter, state), true);
+    sound(opening.events);
     run();
   }
 
@@ -224,9 +231,13 @@ export function start(root: HTMLElement) {
 
   function end() {
     clearInterval(timer);
+    const next = after(chapter.n);
+    keep({ chapter: next ?? 1 });
     screen(h('div', { class: 'page' },
-      h('h1', { id: 'done', tabindex: '-1' }, t('done')),
-      button(t('restart'), play, { id: 'restart', class: 'main' })));
+      h('h1', { id: 'done', tabindex: '-1' }, t(`done${chapter.n}` as Key)),
+      !next && h('p', {}, t('endForNow')),
+      !!next && button(`${t('nextPart')}: ${t(`c${next}` as Key)}`, play, { id: 'next', class: 'main' }),
+      button(t('restart'), () => { keep({ chapter: chapter.n }); play(); }, { id: 'restart' })));
     document.getElementById('done')!.focus();
   }
 

@@ -1,7 +1,7 @@
 // The night, made in code. It runs in a live page and in an OfflineAudioContext, so a bot can hear exactly
 // what a player hears.
 import { random, type Listener, type Wall } from '../core/world.ts';
-import type { Reach } from '../core/river.ts';
+import type { Ground, Reach } from '../core/engine.ts';
 
 export interface Options {
   seed?: number;
@@ -160,17 +160,31 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     wob.frequency.value = 0.7 + i * 0.23;
     wob.connect(depth).connect(f.frequency);
     wob.start();
-    s.connect(f).connect(level(ctx, 1.1)).connect(p.input);
+    const on = level(ctx, 0);
+    s.connect(f).connect(on).connect(p.input);
     s.start(0, (seed * 0.71 + i) % 5);
-    return p;
+    return { p, on };
   });
   // Her anklet carries further than nature would let it: it has to be found through the rain.
-  const dog = placer(ctx, sum), girl = placer(ctx, sum, 9, 0.7);
+  const dog = placer(ctx, sum), tap = placer(ctx, sum, 9, 0.7), girl = placer(ctx, sum, 9, 0.7);
+  // A chapter with no river has none to be heard.
+  const banks = water.map(() => false);
 
   return {
     /** Moves everything to where it now is for the listener. */
     place(list: Reach[], now = false) {
-      for (const x of list) (x.kind === 'bell' ? girl : x.kind === 'dog' ? dog : water[x.part!]!).set(x, oneEar, now);
+      for (const x of list) {
+        if (x.kind !== 'river') {
+          (x.kind === 'bell' ? girl : x.kind === 'dog' ? dog : tap).set(x, oneEar, now);
+          continue;
+        }
+        const w = water[x.part!]!;
+        w.p.set(x, oneEar, now);
+        if (!banks[x.part!]) {
+          banks[x.part!] = true;
+          w.on.gain.value = 1.1;
+        }
+      }
     },
     /** Standing still thins the rain; walking brings it back. */
     rain: (value: number, seconds = 0.3) => wet.setTargetAtTime(value, ctx.currentTime, seconds),
@@ -189,9 +203,31 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
       cry(ctx, girl.input, at, 480, 400, 0.7, 1.2, 40);
       cry(ctx, girl.input, at + 0.9, 500, 420, 0.5, 1, 40);
     },
-    step(at: number) {
+    /** Four grounds, told apart by where their energy lies and how long it lasts. */
+    step(at: number, ground: Ground = 'mud') {
       const w = Math.floor(r() * 6);
-      burst(ctx, sum, at, `step${w}`, 0.12, 1400, 'lowpass', 700, 0.4);
+      if (ground === 'brick') {
+        burst(ctx, sum, at, `brick${w}`, 0.05, 240, 'bandpass', 2300, 0.9, 0.001);
+        burst(ctx, sum, at, `heel${w}`, 0.06, 500, 'lowpass', 350, 0.5);
+      } else if (ground === 'mud') {
+        burst(ctx, sum, at, `step${w}`, 0.14, 1400, 'lowpass', 500, 0.55);
+        burst(ctx, sum, at + 0.11, `suck${w}`, 0.14, 1200, 'bandpass', 650, 0.35, 0.05);
+      } else if (ground === 'grass') burst(ctx, sum, at, `swish${w}`, 0.3, 4200, 'highpass', 4200, 0.3, 0.07);
+      else for (let i = 0; i < 7; i++) burst(ctx, sum, at + i * 0.021 + r() * 0.012, `grit${(w + i) % 9}`, 0.012, 90, 'bandpass', 1600 + r() * 2200, 0.8, 0.0005);
+    },
+    drip(at: number) {
+      // Water falling into water: a small note that rises.
+      for (const [d, f] of [[0, 420], [0.17, 540]] as const) {
+        const o = ctx.createOscillator(), e = level(ctx, 0), t = at + d;
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * 1.8, t + 0.06);
+        e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(0.9, t + 0.005);
+        e.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        o.connect(e).connect(tap.input);
+        o.start(t);
+        o.stop(t + 0.1);
+      }
     },
     /** A turn is a small shuffle of the feet, two soft scuffs. */
     turn(at: number) {
