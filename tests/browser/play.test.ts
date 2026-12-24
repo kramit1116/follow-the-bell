@@ -180,6 +180,64 @@ describe('the check by ear', () => {
   });
 });
 
+describe('the check by ear, out of sight', () => {
+  it('rings no bell while the phone is locked, and rings on return', async () => {
+    const page = await browser.newPage();
+    await page.addInitScript(() => {
+      const Real = AudioContext, all: AudioContext[] = [];
+      Object.assign(window, { all, AudioContext: class extends Real { constructor() { super(); all.push(this); } } });
+    });
+    await page.goto(`${server.url}?side=left&speed=2`);
+    const running = () => page.evaluate(() => (window as unknown as { all: AudioContext[] }).all.filter((c) => c.state === 'running').length);
+    await page.click('#begin');
+    await page.click('#left');
+    await hide(page, true);
+    await page.waitForTimeout(3000);
+    expect(await running()).toBe(0);
+    await hide(page, false);
+    await expect.poll(running).toBe(1);
+  });
+});
+
+describe('a line cut off by the next', () => {
+  it('does not end the next one early when its own end comes late', async () => {
+    const page = await browser.newPage();
+    await page.addInitScript(() => {
+      let current: { onend?: () => void } | undefined;
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+          getVoices: () => ['hi-IN', 'en-IN'].map((lang) => ({ lang, localService: true })),
+          speak: (u: { onend?: () => void }) => { current = u; },
+          // As some browsers do: the cut line reports its end a moment later.
+          cancel: () => { const cut = current; current = undefined; setTimeout(() => cut?.onend?.(), 100); },
+        },
+      });
+      Object.assign(window, { SpeechSynthesisUtterance: class { constructor(public text: string) {} } });
+    });
+    await page.goto(`${server.url}?side=left&seed=2&chapter=5`);
+    await page.click('#begin');
+    await byEar(page);
+    await page.locator('#say').click();
+    await page.waitForTimeout(1200);
+    expect(await loud(page)).toBeLessThan(0.5);
+  });
+});
+
+describe('once home', () => {
+  it('lets any part be opened', async () => {
+    const page = await browser.newPage();
+    await page.goto(server.url);
+    expect(await page.locator('#parts').count()).toBe(0);
+    await page.evaluate(() => localStorage.setItem('follow-the-bell', JSON.stringify({ through: true, lang: 'en' })));
+    await page.reload();
+    await page.click('#parts');
+    await page.click('#part-5');
+    expect(await page.locator('#begin').innerText()).toMatch(/The river/);
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('begin');
+  });
+});
+
 describe('the voice', () => {
   /** A voice list that arrives a little after it is first asked for, as Chrome's does. */
   const slowVoices = () => {

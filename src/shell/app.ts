@@ -12,10 +12,10 @@ const query = new URLSearchParams(location.search);
 const fixedSeed = Number(query.get('seed')) || 0;
 const speed = Math.max(1, Number(query.get('speed')) || 1);
 
-interface Kept { lang: Lang; reader: boolean; deep: boolean; oneEar: boolean; chapter: number; light: boolean }
+interface Kept { lang: Lang; reader: boolean; deep: boolean; oneEar: boolean; chapter: number; light: boolean; through: boolean }
 const KEY = 'follow-the-bell';
 function load(): Kept {
-  const first: Kept = { lang: navigator.language.startsWith('en') ? 'en' : 'hi', reader: false, deep: false, oneEar: false, chapter: 1, light: false };
+  const first: Kept = { lang: navigator.language.startsWith('en') ? 'en' : 'hi', reader: false, deep: false, oneEar: false, chapter: 1, light: false, through: false };
   try { return { ...first, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Kept>) }; } catch { return first; }
 }
 
@@ -73,13 +73,16 @@ export function start(root: HTMLElement) {
     synth!.addEventListener?.('voiceschanged', done, { once: true });
     window.setTimeout(done, 2000 / speed);
   });
+  // A line that is cut off by the next may report its end after the next has begun.
+  let line = 0;
   function speak(text: string, v: SpeechSynthesisVoice, onend?: () => void) {
+    const mine = ++line;
     synth!.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/^(बिन्नी|Binni): /, ''));
     u.voice = v;
     u.lang = v.lang;
     u.pitch = text.startsWith('बिन्नी') || text.startsWith('Binni') ? 1.6 : 1;
-    if (onend) u.onend = onend;
+    if (onend) u.onend = () => { if (mine === line) onend(); };
     synth!.speak(u);
   }
   /** A line is spoken by the phone's voice, or given to the screen reader, never both. */
@@ -139,7 +142,11 @@ export function start(root: HTMLElement) {
     document.title = t('title');
   }
 
+  /** A bell that fell due while the page was out of sight. */
+  let unheard: (() => void) | undefined;
+
   function stop() {
+    unheard = undefined;
     clearInterval(timer);
     wake(false);
     hushVoice();
@@ -164,7 +171,18 @@ export function start(root: HTMLElement) {
       button(t('beginReader'), () => { keep({ reader: true, light: false }); check(); }, { id: 'begin-reader' }),
       button(t('beginLight'), () => { keep({ reader: false, light: true }); play(); }, { id: 'begin-light' }),
       kept.chapter > 1 && button(t('fromStart'), () => { keep({ chapter: 1 }); first(); document.getElementById('begin')!.focus(); }, { id: 'from-start' }),
+      // Once someone has been home, any part can be opened: to hand a friend the river, and only the river.
+      kept.through && button(t('parts'), () => parts(), { id: 'parts' }),
       button(t('otherLang'), () => { keep({ lang: kept.lang === 'hi' ? 'en' : 'hi' }); first(); document.getElementById('lang')!.focus(); }, { id: 'lang', lang: kept.lang === 'hi' ? 'en' : 'hi' })));
+  }
+
+  function parts() {
+    const back = (id: string) => { first(); document.getElementById(id)!.focus(); };
+    screen(h('div', { class: 'page' },
+      h('h1', {}, t('parts')),
+      ...NUMBERS.map((n) => button(t(`c${n}` as Key), () => { keep({ chapter: n }); back('begin'); }, { id: `part-${n}` })),
+      button(t('back'), () => back('parts'), { id: 'back' })));
+    document.getElementById('part-1')!.focus();
   }
 
   // ---------- the check by ear ----------
@@ -182,6 +200,11 @@ export function start(root: HTMLElement) {
     let later = 0;
     const ring = () => {
       clearTimeout(later);
+      if (document.hidden) {
+        unheard = ring;
+        return;
+      }
+      unheard = undefined;
       const n = fresh();
       n.rain(0, 0.001);
       n.place([{ kind: 'bell', angle: side, far: 2 }], true);
@@ -344,7 +367,7 @@ export function start(root: HTMLElement) {
   function end() {
     clearInterval(timer);
     const next = after(chapter.n);
-    keep({ chapter: next ?? 1 });
+    keep({ chapter: next ?? 1, through: kept.through || !next });
     if (!next) return lastMoments();
     wake(false);
     live.textContent = '';
@@ -371,10 +394,13 @@ export function start(root: HTMLElement) {
       [6, () => line('cheer')],
       [12, () => line('lightOff')],
       [16, () => { n.click(ctx!.currentTime + 0.05); shown.textContent = ''; }],
-      [18, () => n.rain(0.5, 2)],
+      // Indoors: the same rain, on your own roof now.
+      [17, () => { n.rain(0.15, 1); n.roof(ctx!.currentTime + 0.05); }],
+      [20.5, () => n.breath(ctx!.currentTime + 0.05)],
       // Her bell once, from across the room, as she turns over.
-      [21, () => { n.place([{ kind: 'bell', angle: 70, far: 4 }], true); n.ring(ctx!.currentTime + 0.05); }],
-      [24, () => {
+      [24, () => { n.place([{ kind: 'bell', angle: 70, far: 4 }], true); n.ring(ctx!.currentTime + 0.05); }],
+      // Then nothing at all for ten seconds, before there is anything to press.
+      [34, () => {
         clearInterval(timer);
         wake(false);
         live.textContent = '';
@@ -406,7 +432,10 @@ export function start(root: HTMLElement) {
     if (document.hidden) {
       if (document.querySelector('.play')) pause();
       else void ctx?.suspend();
-    } else if (!paused) void ctx?.resume();
+    } else {
+      if (!paused) void ctx?.resume();
+      unheard?.();
+    }
   });
 
   first();
