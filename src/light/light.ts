@@ -232,16 +232,19 @@ export function ending(c: CanvasRenderingContext2D, w: number, h: number, t: num
   }
   if (t >= LAST.roof) {
     // The tin roof over your head, and the rain that lands on it, thinner as the night settles.
-    const top = y - size * 0.5, fade = Math.min(1, (t - LAST.roof) / 1.5) * Math.max(0.35, 1 - (t - LAST.roof) / 24);
+    // On a wide screen half a size up is the upper edge itself: keep room for the drops above the tin.
+    const top = Math.max(y - size * 0.5, size * 0.16 + Math.max(7, size / 40) + 5), fade = Math.min(1, (t - LAST.roof) / 1.5) * Math.max(0.35, 1 - (t - LAST.roof) / 24);
     c.strokeStyle = `rgba(150,160,175,${0.6 * fade})`;
     c.lineWidth = 2;
     c.beginPath();
     for (let px = 0; px <= w; px += 6) c.lineTo(px, top + (px % 24 < 12 ? -3 : 3));
     c.stroke();
-    c.fillStyle = `rgba(170,180,190,${0.5 * fade})`;
+    // Big enough to be seen across a laptop screen, and no thinner than before on a phone.
+    const wide = Math.max(1.5, size / 220), long = Math.max(7, size / 40);
+    c.fillStyle = `rgba(185,195,210,${0.75 * fade})`;
     for (let i = 0; i < 60; i++) {
       const fall = still ? 0.6 : (t * (1.3 + (i % 5) * 0.1) + i * 0.37) % 1;
-      c.fillRect((i * 127.1 + i * i * 3.7) % w, top - size * 0.16 * (1 - fall) - 9, 1.5, 7);
+      c.fillRect((i * 127.1 + i * i * 3.7) % w, top - size * 0.16 * (1 - fall) - long - 2, wide, long);
     }
   }
   const breath = swell(LAST.breath, 3);
