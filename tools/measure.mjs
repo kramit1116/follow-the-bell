@@ -39,15 +39,11 @@ const render = () => page.evaluate(async () => {
   await once(); // the noise is made once and kept: the first run pays for it
   return [await once(), await once(), await once()].sort((a, b) => a - b)[1];
 });
-const cdp = await page.context().newCDPSession(page);
-const cost = {};
-for (const rate of [1, 4]) {
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate });
-  cost[`cpuSlowed${rate}x`] = { secondsToRender10: +(await render()).toFixed(2) };
-}
+// Only this machine: the browser's CPU brake does not reach the sound thread, so it would prove nothing.
+const cost = { secondsToRender10: +(await render()).toFixed(2) };
 await browser.close();
 await server.close();
 mkdirSync('results', { recursive: true });
 writeFileSync('results/weight.json', `${JSON.stringify({ budgetBytes: 400_000, bytes: sum('bytes'), gzipBytes: sum('gzip'), files }, null, 2)}\n`);
-writeFileSync('results/cost.json', `${JSON.stringify({ note: 'offline rendering on the build machine; the browser may not slow its audio thread with the page, and no phone was measured', ...cost }, null, 2)}\n`);
+writeFileSync('results/cost.json', `${JSON.stringify({ note: 'offline rendering on the build machine; no phone was measured', ...cost }, null, 2)}\n`);
 console.log({ bytes: sum('bytes'), cost });
