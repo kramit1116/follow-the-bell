@@ -4,7 +4,7 @@ import { rainLevel, reaches, start as startChapter, step, type Action, type Chap
 import { after, chapter as chapterOf, NUMBERS } from '../core/story.ts';
 import { say, type Key, type Lang } from '../strings.ts';
 import { makeNight, type Night } from '../sound/night.ts';
-import { age, draw, glint, type Ping, type View } from '../light/light.ts';
+import { age, draw, ending, glint, LAST, type Ping, type View } from '../light/light.ts';
 import { button, h } from './dom.ts';
 
 const query = new URLSearchParams(location.search);
@@ -52,10 +52,18 @@ export function start(root: HTMLElement) {
     const now = performance.now(), dt = Math.min(0.1, (now - drawn) / 1000);
     drawn = now;
     pings = age(pings, ground, dt);
-    const w = canvas.clientWidth, h_ = canvas.clientHeight;
-    if (canvas.width !== w || canvas.height !== h_) Object.assign(canvas, { width: w, height: h_ });
-    draw(canvas.getContext('2d')!, w, h_, { reaches: reaches(chapter, state), pings, ground, rain: rainLevel(state) });
+    const { c, w, h: tall } = fit(canvas);
+    draw(c, w, tall, { reaches: reaches(chapter, state), pings, ground, rain: rainLevel(state) });
     requestAnimationFrame(shine);
+  }
+  /** As sharp as the screen, up to twice: more would be slow on an old phone. Drawing is in CSS pixels. */
+  function fit(el: HTMLCanvasElement) {
+    const w = el.clientWidth, h_ = el.clientHeight, k = Math.min(2, window.devicePixelRatio || 1);
+    const wide = Math.round(w * k), high = Math.round(h_ * k);
+    if (el.width !== wide || el.height !== high) Object.assign(el, { width: wide, height: high });
+    const c = el.getContext('2d')!;
+    c.setTransform(k, 0, 0, k, 0, 0);
+    return { c, w, h: h_ };
   }
   /** Each thing under your feet, and each clap, has its own short shake as well. */
   function shake(e: Event) {
@@ -381,7 +389,9 @@ export function start(root: HTMLElement) {
   /** Home: the power comes back, she asks for the light off, and the screen stays black. */
   function lastMoments() {
     const n = night!;
-    screen(h('div', { class: 'page', id: 'ending' }, shown, h('h1', { class: 'sr' }, t('done7'))));
+    // Its own canvas, so that nothing left over from the night draws on it.
+    const finale = h('canvas', { class: 'light', 'aria-hidden': 'true' });
+    screen(h('div', { class: 'page', id: 'ending' }, kept.light && finale, shown, h('h1', { class: 'sr' }, t('done7'))));
     n.duck(false);
     /** A line, and the world back at full when it has been said. */
     const line = (key: Key) => {
@@ -390,17 +400,17 @@ export function start(root: HTMLElement) {
     };
     // The fan, the radio and the lane are heard first, at their full loudness, and only then named.
     const script: [number, () => void][] = [
-      [1.5, () => n.powerBack(ctx!.currentTime + 0.05)],
-      [6, () => line('cheer')],
-      [12, () => line('lightOff')],
-      [16, () => { n.click(ctx!.currentTime + 0.05); shown.textContent = ''; }],
+      [LAST.power, () => n.powerBack(ctx!.currentTime + 0.05)],
+      [LAST.cheer, () => line('cheer')],
+      [LAST.lightOff, () => line('lightOff')],
+      [LAST.click, () => { n.click(ctx!.currentTime + 0.05); shown.textContent = ''; }],
       // Indoors: the same rain, on your own roof now.
-      [17, () => { n.rain(0.15, 1); n.roof(ctx!.currentTime + 0.05); }],
-      [20.5, () => n.breath(ctx!.currentTime + 0.05)],
+      [LAST.roof, () => { n.rain(0.15, 1); n.roof(ctx!.currentTime + 0.05); }],
+      [LAST.breath, () => n.breath(ctx!.currentTime + 0.05)],
       // Her bell once, from across the room, as she turns over.
-      [24, () => { n.place([{ kind: 'bell', angle: 70, far: 4 }], true); n.ring(ctx!.currentTime + 0.05); }],
+      [LAST.bell, () => { n.place([{ kind: 'bell', angle: 70, far: 4 }], true); n.ring(ctx!.currentTime + 0.05); }],
       // Then nothing at all for ten seconds, before there is anything to press.
-      [34, () => {
+      [LAST.end, () => {
         clearInterval(timer);
         wake(false);
         live.textContent = '';
@@ -411,8 +421,19 @@ export function start(root: HTMLElement) {
       }],
     ];
     // Its own clock, which waits while the screen is out of sight.
-    let at = 0;
+    let at = 0, ticked = performance.now();
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show() {
+      if (!finale.isConnected || night !== n) return;
+      const t_ = at + Math.min(0.1, (performance.now() - ticked) / 1000) * speed;
+      const { c, w, h: tall } = fit(finale);
+      ending(c, w, tall, t_, still);
+      finale.dataset.t = t_.toFixed(1);
+      requestAnimationFrame(show);
+    }
+    if (kept.light) requestAnimationFrame(show);
     timer = window.setInterval(() => {
+      ticked = performance.now();
       if (document.hidden) return;
       at += 0.1 * speed;
       while (script.length && at >= script[0]![0] && night === n) script.shift()![1]();

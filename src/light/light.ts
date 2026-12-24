@@ -176,3 +176,91 @@ export function draw(c: CanvasRenderingContext2D, w: number, h: number, view: Vi
     }
   }
 }
+
+/** When things happen in the last minute, in seconds: the light and the sound are both run from this. */
+export const LAST = { power: 1.5, cheer: 6, lightOff: 12, click: 16, roof: 17, breath: 20.5, bell: 24, end: 34 } as const;
+
+/**
+ * The end of the night by light, `t` seconds in: the fan and the radio and the lane while the lamp is on, the
+ * click that takes it all away, rain on your own roof, a breath, and her bell from across the room.
+ * Everything swells and fades; nothing flashes. `still` holds the moving things in place.
+ */
+export function ending(c: CanvasRenderingContext2D, w: number, h: number, t: number, still = false) {
+  const { x, y, size } = centre(w, h);
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, w, h);
+  const dot = (px: number, py: number, r: number, style: string) => {
+    c.fillStyle = style;
+    c.beginPath();
+    c.arc(px, py, r, 0, 7);
+    c.fill();
+  };
+  const swell = (from: number, length: number) => (t > from && t < from + length ? Math.sin((Math.PI * (t - from)) / length) : 0);
+
+  if (t >= LAST.power && t < LAST.click) {
+    const on = Math.min(1, (t - LAST.power) / 2.5);
+    const warm = c.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.75);
+    warm.addColorStop(0, `rgba(233,170,90,${0.3 * on})`);
+    warm.addColorStop(1, `rgba(233,170,90,${0.05 * on})`);
+    c.fillStyle = warm;
+    c.fillRect(0, 0, w, h);
+    // The fan, above: three blades that gather speed.
+    const s = t - LAST.power, turned = still ? 0 : s < 3 ? (s * s) / 2 : 4.5 + (s - 3) * 3;
+    c.strokeStyle = `rgba(233,216,176,${0.35 * on * Math.min(1, Math.max(0, (LAST.click - t) / 4))})`;
+    c.lineWidth = size * 0.03;
+    c.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const a = turned + (i * 2 * Math.PI) / 3, fy = y - size * 0.42;
+      c.beginPath();
+      c.moveTo(x, fy);
+      c.lineTo(x + Math.cos(a) * size * 0.14, fy + Math.sin(a) * size * 0.05);
+      c.stroke();
+    }
+    c.lineCap = 'butt';
+    // The radio's tune: each note a mark, higher for a higher note.
+    [0, 2, 4, 7, 4, 2, 4, 0, -3, 0, 2, 0].forEach((note, i) => {
+      const a = swell(LAST.power + 1.2 + i * 0.32, 1.6);
+      if (a) dot(x - size * 0.33 + i * size * 0.06, y + size * 0.3 - note * size * 0.018, size * 0.016, `rgba(150,215,200,${a})`);
+    });
+    // The lane: many windows' worth of voices, all round, one after another and then again.
+    for (let i = 0; i < 36; i++) {
+      const a = swell(LAST.power + 0.3 + (i % 18) * 0.07 + (i < 18 ? 0 : 1.6) + (i % 3) * 0.4, 3);
+      if (!a) continue;
+      const at = i * 2.4, d = size * (0.34 + 0.12 * ((i * 7) % 5) / 4);
+      dot(x + Math.cos(at) * d, y + Math.sin(at) * d * 1.3, size * 0.012 + size * 0.022 * a, `rgba(240,200,130,${0.8 * a})`);
+    }
+  }
+  if (t >= LAST.roof) {
+    // The tin roof over your head, and the rain that lands on it, thinner as the night settles.
+    const top = y - size * 0.5, fade = Math.min(1, (t - LAST.roof) / 1.5) * Math.max(0.35, 1 - (t - LAST.roof) / 24);
+    c.strokeStyle = `rgba(150,160,175,${0.6 * fade})`;
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let px = 0; px <= w; px += 6) c.lineTo(px, top + (px % 24 < 12 ? -3 : 3));
+    c.stroke();
+    c.fillStyle = `rgba(170,180,190,${0.5 * fade})`;
+    for (let i = 0; i < 60; i++) {
+      const fall = still ? 0.6 : (t * (1.3 + (i % 5) * 0.1) + i * 0.37) % 1;
+      c.fillRect((i * 127.1 + i * i * 3.7) % w, top - size * 0.16 * (1 - fall) - 9, 1.5, 7);
+    }
+  }
+  const breath = swell(LAST.breath, 3);
+  if (breath) dot(x, y, 6 + size * 0.09 * breath, `rgba(233,216,176,${0.22 * breath})`);
+  dot(x, y, 6, '#e9d8b0');
+  if (t >= LAST.bell) {
+    // Her bell, once, on your right: rings that open and fade, and then only where she lies.
+    const age = t - LAST.bell, at = (70 - 90) * (Math.PI / 180), d = radius(4, size);
+    const px = x + Math.cos(at) * d, py = y + Math.sin(at) * d, s = size * 0.03;
+    const glow = Math.max(0, 1 - age / 4);
+    dot(px, py, s * 0.55, `rgba(${COLOUR.bell},${0.45 + 0.55 * glow})`);
+    if (glow) {
+      c.strokeStyle = `rgba(${COLOUR.bell},${glow})`;
+      c.lineWidth = 4;
+      for (let i = 1; i <= 3; i++) {
+        c.beginPath();
+        c.arc(px, py, s * i * (0.7 + (still ? 0.3 : Math.min(age, 4) * 0.45)), 0, 7);
+        c.stroke();
+      }
+    }
+  }
+}

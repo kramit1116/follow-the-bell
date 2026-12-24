@@ -109,11 +109,8 @@ describe('the night in order', () => {
   });
 });
 
-describe('the end of the night', () => {
-  it('brings the power back, turns the light off, and says good night', async () => {
-    const { page, errors } = await open('chapter=7&seed=3&speed=6&side=left');
-    await page.click('#begin');
-    await byEar(page);
+/** From the start of the last part to the doorway of home. */
+async function goHome(page: Page) {
     await expect.poll(() => stage(page)).toBe('pump');
     // The night can end between a look and a press: press whatever is still there.
     const tap = (id: string) => page.evaluate((i) => document.getElementById(i)?.click(), id);
@@ -137,9 +134,45 @@ describe('the end of the night', () => {
         }
       }
     }
+}
+
+describe('the end of the night', () => {
+  it('brings the power back, turns the light off, and says good night', async () => {
+    const { page, errors } = await open('chapter=7&seed=3&speed=6&side=left');
+    await page.click('#begin');
+    await byEar(page);
+    await goHome(page);
     await page.locator('#again-all').waitFor({ timeout: 60000 });
     expect(await page.locator('h1').innerText()).toMatch(/Good night|शुभ रात्रि/);
     expect(errors).toEqual([]);
+  });
+
+  it('is there by light too, down to her last bell', async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 3 });
+    const page = await context.newPage();
+    await page.goto(`${server.url}?chapter=7&seed=3&speed=4`);
+    await page.click('#begin-light');
+    // Twice the CSS pixels on a sharper screen, and no more.
+    await expect.poll(() => page.locator('canvas.light').evaluate((c) => (c as HTMLCanvasElement).width)).toBe(780);
+    await goHome(page);
+    /** At a moment of the ending, how many pixels are lit at all, and how many are brass. */
+    const at_ = (from: number) => page.waitForFunction((t_) => {
+      const c = document.querySelector<HTMLCanvasElement>('#ending canvas');
+      if (!c || !(Number(c.dataset.t) >= t_)) return false;
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      let lit = 0, brass = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b] = [d[i]!, d[i + 1]!, d[i + 2]!];
+        if (r + g + b > 60) lit++;
+        if (r > 190 && Math.abs(g / r - 154 / 217) < 0.06 && Math.abs(b / r - 60 / 217) < 0.06) brass++;
+      }
+      return { lit, brass, t: Number(c.dataset.t) };
+    }, from, { timeout: 60000 }).then((h) => h.jsonValue() as Promise<{ lit: number; brass: number; t: number }>);
+    const early = await at_(5);
+    expect(early.lit).toBeGreaterThan(20000);
+    const bell = await at_(24.2);
+    expect(bell.t).toBeLessThan(28);
+    expect(bell.brass).toBeGreaterThan(200);
   });
 });
 
