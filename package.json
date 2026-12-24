@@ -1,0 +1,36 @@
+{
+  "name": "follow-the-bell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A game with no picture: find your way home by sound.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && vite preview --port 4173",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/core",
+    "e2e": "npm run build && vitest run tests/browser",
+    "check": "npm run lint && npm run typecheck && npm test && npm run e2e",
+    "bot": "node tools/bot.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "playwright": "^1.63.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1"
+  }
+}
