@@ -1,0 +1,26 @@
+/* A night with no picture: black, a few words the colour of a lamp, one line of brass for where you are. */
+@font-face{font-family:Baloo;font-display:swap;src:url('@fontsource/baloo-2/files/baloo-2-devanagari-500-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:Baloo;font-display:swap;src:url('@fontsource/baloo-2/files/baloo-2-latin-500-normal.woff2');unicode-range:U+0000-00FF,U+2013-2026}
+:root{--lamp:#e9d8b0;--brass:#d99a3c;--quiet:#9a8e74;--hair:#2e2a22}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--lamp)}
+body{font:500 1.25rem/1.5 Baloo,system-ui,sans-serif}
+#app{min-height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:var(--lamp);background:#000;border:1px solid var(--hair);min-height:56px;min-width:56px;padding:.5rem 1rem;touch-action:manipulation;overflow-wrap:anywhere}
+button:focus-visible{outline:4px solid var(--brass);outline-offset:-6px}
+.page{width:100%;max-width:32rem;margin:auto;display:flex;flex-direction:column;gap:1rem;padding:1.5rem 1.2rem}
+h1{font-size:min(2.2rem,11vw);font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.page button{border-color:var(--quiet);border-radius:.6rem;font-size:1.3rem}
+.page button.main{border:2px solid var(--brass);min-height:5rem}
+.page button[aria-pressed=true]{border:3px solid var(--brass)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.note{color:var(--quiet)}
+.play{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(5rem,1fr) minmax(5rem,1fr) minmax(5rem,1fr);height:100vh;height:100dvh}
+.play button{color:var(--quiet);border-width:0 0 1px 0;font-size:min(1.3rem,7vw)}
+.play .strip{grid-column:1/-1;grid-row:1;display:flex}.play .strip button{flex:1;font-size:min(1rem,5vw)}
+.play .turn{border-right-width:1px}
+.play .wide{grid-column:1/-1}
+.play #walk[aria-pressed=true]{color:var(--lamp);box-shadow:inset 0 0 0 2px var(--brass)}
+.line{grid-column:1/-1;grid-row:2;text-align:center;font-size:min(1.6rem,7vw)}
+.line:not(:empty){padding:.6rem 1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

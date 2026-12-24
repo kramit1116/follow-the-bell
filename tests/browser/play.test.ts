@@ -1,0 +1,127 @@
+// The whole chapter on the real page, by keyboard alone and by clicks alone, as a screen reader would press.
+import { readFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { chromium, type Browser, type Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+// @ts-expect-error a plain script shared with the tools
+import { serve } from '../../tools/serve.mjs';
+
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+let server: { url: string; close: () => Promise<void> };
+let browser: Browser;
+beforeAll(async () => { server = await serve(); browser = await chromium.launch(); });
+afterAll(async () => { await browser.close(); await server.close(); });
+
+async function open(query = '', size = { width: 390, height: 780 }) {
+  const page = await browser.newPage({ viewport: size });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(`${server.url}?${query}`);
+  return { page, errors };
+}
+const at = (page: Page) => page.evaluate(() => document.body.dataset.at!.split(' ').map(Number) as [number, number, number, number, number]);
+const phase = (page: Page) => page.evaluate(() => document.body.dataset.phase);
+
+/** Plays to the end, pressing only what `press` presses. It peeks at where she is: finding her by ear is the bot's test. */
+async function playThrough(page: Page, press: (what: 'walk' | 'left' | 'right') => Promise<void>) {
+  await press('walk');
+  await expect.poll(() => phase(page), { timeout: 60000 }).toBe('lost');
+  let walking = false;
+  for (let i = 0; i < 300; i++) {
+    if ((await phase(page)) === 'found') return;
+    const [x, y, heading, gx, gy] = await at(page);
+    const angle = (((Math.atan2(gx - x, gy - y) * 180) / Math.PI - heading + 540) % 360) - 180;
+    if (Math.abs(angle) > 20) {
+      // Stand while turning, so that a fast night cannot carry you past her.
+      if (walking) { await press('walk'); walking = false; }
+      await press(angle > 0 ? 'right' : 'left');
+    } else {
+      walking = (await page.locator('#walk').getAttribute('aria-pressed').catch(() => 'false')) === 'true';
+      if (!walking) { await press('walk'); walking = true; }
+      await page.waitForTimeout(120);
+    }
+  }
+  throw new Error('not found');
+}
+
+describe('the moment', () => {
+  it('can be reached and finished with clicks alone', async () => {
+    const { page, errors } = await open('seed=4&speed=4&side=left');
+    await page.click('#lang:has-text("English")').catch(() => {});
+    await page.click('#begin-reader');
+    await page.click('#left');
+    await playThrough(page, (what) => page.evaluate((id) => document.getElementById(id)?.click(), what === 'walk' ? 'walk' : `turn-${what}`));
+    await page.locator('#done').waitFor({ timeout: 30000 });
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('done');
+    expect(errors).toEqual([]);
+  });
+
+  it('can be reached and finished with the keyboard alone', async () => {
+    const { page, errors } = await open('seed=7&speed=4&side=right');
+    await page.locator('#begin').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#right').focus();
+    await page.keyboard.press('Enter');
+    await playThrough(page, (what) => page.keyboard.press({ walk: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' }[what]));
+    await page.locator('#done').waitFor({ timeout: 30000 });
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('the check by ear', () => {
+  it('offers one ear after two wrong answers, and keeps the deeper bell', async () => {
+    const { page } = await open('side=left');
+    await page.click('#begin');
+    await page.click('#right');
+    expect(await page.locator('#one-ear').count()).toBe(0);
+    await page.click('#right');
+    expect(await page.locator('#one-ear').count()).toBe(1);
+    await page.click('#deeper');
+    await page.reload();
+    await page.click('#begin');
+    expect(await page.locator('#deeper').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('for everyone', () => {
+  it('pauses when out of sight and can be taken up again', async () => {
+    const { page } = await open('side=left&seed=2');
+    await page.click('#begin');
+    await page.click('#left');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.locator('#go-on').waitFor();
+    const where = await page.evaluate(() => document.body.dataset.at);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => document.body.dataset.at)).toBe(where);
+    await page.click('#go-on');
+    await page.locator('#walk').waitFor();
+  });
+
+  it.each([[390, 780], [820, 1180], [1440, 900]])('has nothing for axe to say at %sx%s, and large targets', async (width, height) => {
+    mkdirSync('results/pictures', { recursive: true });
+    const { page } = await open('side=left&seed=2', { width, height });
+    const check = async (name: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.addScriptTag({ content: axe });
+      const found = await page.evaluate(`axe.run(document).then((r) => r.violations.map((v) => v.id + ' ' + v.nodes[0].target))`);
+      expect(found, name).toEqual([]);
+      const small = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height < 48).map((b) => b.textContent));
+      expect(small, name).toEqual([]);
+      await page.screenshot({ path: `results/pictures/${name}-${width}.png` });
+    };
+    await check('first');
+    await page.click('#begin');
+    await check('by-ear');
+    await page.click('#left');
+    await check('night');
+  });
+
+  it('works with no network after one visit', async () => {
+    const { page } = await open();
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.context().setOffline(true);
+    await page.reload();
+    await page.locator('#begin').waitFor();
+  });
+});
