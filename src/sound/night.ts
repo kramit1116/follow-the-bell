@@ -87,11 +87,15 @@ function jingle(ctx: BaseAudioContext, which: number, deep: boolean) {
   });
 }
 
-/** A short burst of noise with a shape: feet, splashes, leaves. */
-function burst(ctx: BaseAudioContext, out: AudioNode, at: number, name: string, seconds: number, fall: number, type: BiquadFilterType, hz: number, gain: number, rise = 0.004, q = 0.7) {
-  const b = buffer(ctx, name, seconds, (i, r) => (r() * 2 - 1) * Math.exp(-i / fall) * Math.min(1, i / (rise * ctx.sampleRate)), name.length * 7 + 3);
+/** A seed from every letter of a name, so that `step0` and `step1` are different noise. For what is heard over and over. */
+const seedOf = (name: string) => [...name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+
+/** A short burst of noise with a shape: feet, splashes, leaves. `rate` above 1 is a little higher and shorter. */
+function burst(ctx: BaseAudioContext, out: AudioNode, at: number, name: string, seconds: number, fall: number, type: BiquadFilterType, hz: number, gain: number, rise = 0.004, q = 0.7, rate = 1, seed = name.length * 7 + 3) {
+  const b = buffer(ctx, name, seconds, (i, r) => (r() * 2 - 1) * Math.exp(-i / fall) * Math.min(1, i / (rise * ctx.sampleRate)), seed);
   const s = source(ctx, b);
-  s.connect(filter(ctx, type, hz, q)).connect(level(ctx, gain)).connect(out);
+  s.playbackRate.value = rate;
+  s.connect(filter(ctx, type, hz * rate, q)).connect(level(ctx, gain)).connect(out);
   s.start(at);
 }
 
@@ -177,6 +181,7 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     s.start(0, (seed * 0.43 + i) % 5);
     return { p, on };
   });
+  let footfall = 0;
   // A chapter with no river has none to be heard.
   const banks = water.map(() => false);
 
@@ -220,21 +225,28 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
       cry(ctx, girl.input, at, 480, 400, 0.7, 1.2, 40);
       cry(ctx, girl.input, at + 0.9, 500, 420, 0.5, 1, 40);
     },
-    /** Four grounds, told apart by where their energy lies and how long it lasts. */
+    /**
+     * Four grounds, told apart by where their energy lies and how long it lasts. No two footfalls are quite
+     * alike: left and right differ, and each is a shade higher or lower, softer or firmer.
+     */
     step(at: number, ground: Ground = 'mud') {
-      const w = Math.floor(r() * 6);
+      // Twelve recordings for each ground, taken in turn: left has the even ones, right the odd.
+      const w = footfall++ % 12, leftFoot = w % 2 === 0;
+      const rate = (leftFoot ? 0.96 : 1.04) * (0.96 + 0.08 * r()), weight = (leftFoot ? 0.9 : 1.05) * (0.88 + 0.24 * r());
+      const foot = (dt: number, name: string, seconds: number, fall: number, type: BiquadFilterType, hz: number, gain: number, rise: number, q = 0.7) =>
+        burst(ctx, sum, at + dt, name, seconds, fall, type, hz, gain * weight, rise, q, rate, seedOf(name));
       if (ground === 'brick') {
-        burst(ctx, sum, at, `brick${w}`, 0.05, 240, 'bandpass', 2300, 0.9, 0.001);
-        burst(ctx, sum, at, `heel${w}`, 0.06, 500, 'lowpass', 350, 0.5);
+        foot(0, `brick${w}`, 0.05, 240, 'bandpass', 2300, 0.9, 0.001);
+        foot(0, `heel${w}`, 0.06, 500, 'lowpass', 350, 0.5, 0.004);
       } else if (ground === 'mud') {
-        burst(ctx, sum, at, `step${w}`, 0.14, 1400, 'lowpass', 500, 0.55);
-        burst(ctx, sum, at + 0.11, `suck${w}`, 0.14, 1200, 'bandpass', 650, 0.35, 0.05);
-      } else if (ground === 'grass') burst(ctx, sum, at, `swish${w}`, 0.3, 4200, 'highpass', 4200, 0.3, 0.07);
+        foot(0, `step${w}`, 0.14, 1400, 'lowpass', 500, 0.55, 0.004);
+        foot(0.1 + 0.025 * r(), `suck${w}`, 0.14, 1200, 'bandpass', 650, 0.35, 0.05);
+      } else if (ground === 'grass') foot(0, `swish${w}`, 0.3, 4200, 'highpass', 4200, 0.3, 0.07);
       else if (ground === 'wood') {
         // A plank: a hollow knock with a short ring.
-        burst(ctx, sum, at, `plank${w}`, 0.16, 1000, 'bandpass', 260 + w * 12, 2.2, 0.001, 7);
-        burst(ctx, sum, at, `tock${w}`, 0.03, 150, 'bandpass', 1100, 0.45, 0.001, 2);
-      } else for (let i = 0; i < 7; i++) burst(ctx, sum, at + i * 0.021 + r() * 0.012, `grit${(w + i) % 9}`, 0.012, 90, 'bandpass', 1600 + r() * 2200, 0.8, 0.0005);
+        foot(0, `plank${w}`, 0.16, 1000, 'bandpass', 225 + ((w * 5) % 12) * 9, 2.2, 0.001, 7);
+        foot(0, `tock${w}`, 0.03, 150, 'bandpass', 1100, 0.45, 0.001, 2);
+      } else for (let i = 0; i < 7; i++) foot(i * 0.021 + r() * 0.012, `grit${(w + i) % 9}`, 0.012, 90, 'bandpass', 1600 + r() * 2200, 0.8, 0.0005);
     },
     drip(at: number) {
       // Water falling into water: a small note that rises.
@@ -331,7 +343,7 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
       const fan = source(ctx, buffer(ctx, 'fan', 3, white, 41), true), g = level(ctx, 0), beat = ctx.createOscillator(), depth = level(ctx, 0.05);
       fan.connect(filter(ctx, 'lowpass', 350)).connect(g).connect(sum);
       g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(0.14, at + 2.5);
+      g.gain.linearRampToValueAtTime(0.42, at + 2.5);
       g.gain.linearRampToValueAtTime(0, at + 11);
       beat.frequency.setValueAtTime(1, at);
       beat.frequency.linearRampToValueAtTime(11, at + 3);
@@ -341,7 +353,7 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
       beat.start(at);
       beat.stop(at + 11.2);
       // Our own tune, on a small radio: the only tune in the night.
-      const small = filter(ctx, 'bandpass', 1500, 0.8), radio = level(ctx, 0.9);
+      const small = filter(ctx, 'bandpass', 1500, 0.8), radio = level(ctx, 2.8);
       small.connect(radio).connect(sum);
       [0, 2, 4, 7, 4, 2, 4, 0, -3, 0, 2, 0].forEach((step, i) => {
         const o = ctx.createOscillator(), e = level(ctx, 0), t = at + 1.2 + i * 0.32;
@@ -354,16 +366,16 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
         o.start(t);
         o.stop(t + 0.32);
       });
-      // Many voices at once, far off, rising and falling.
-      for (let i = 0; i < 9; i++) {
-        const t = at + 0.3 + r() * 0.6, o = ctx.createOscillator(), e = level(ctx, 0), mouth = filter(ctx, 'bandpass', 700 + r() * 600, 2);
+      // Many voices at once, far off, rising and falling, and then the far end of the lane takes it up.
+      for (let i = 0; i < 18; i++) {
+        const t = at + (i < 9 ? 0.3 : 1.5) + r() * 0.6, o = ctx.createOscillator(), e = level(ctx, 0), mouth = filter(ctx, 'bandpass', 700 + r() * 600, 2);
         const f = 180 + r() * 220;
         o.type = 'sawtooth';
         o.frequency.setValueAtTime(f, t);
         o.frequency.linearRampToValueAtTime(f * 1.35, t + 0.5);
         o.frequency.linearRampToValueAtTime(f * 1.1, t + 1.4);
         e.gain.setValueAtTime(0, t);
-        e.gain.linearRampToValueAtTime(0.06, t + 0.35);
+        e.gain.linearRampToValueAtTime(0.19, t + 0.45);
         e.gain.linearRampToValueAtTime(0, t + 1.5);
         o.connect(mouth).connect(e).connect(sum);
         o.start(t);

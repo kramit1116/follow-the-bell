@@ -37,3 +37,15 @@ export async function feet(ground: Ground, seed: number) {
   const b = await ctx.startRendering();
   return b.getChannelData(0).map((v, i) => (v + b.getChannelData(1)[i]!) / 2);
 }
+
+/** Steps on one ground with no rain, each on its own, to see that no two are the same recording. */
+export async function footfalls(ground: Ground, count: number) {
+  const ctx = new OfflineAudioContext(2, Math.round(count * 0.55 * RATE), RATE);
+  const night = makeNight(ctx, { seed: 1 });
+  night.rain(0, 0.0001);
+  for (let i = 0; i < count; i++) night.step(0.1 + i * 0.55, ground);
+  const all = (await ctx.startRendering()).getChannelData(0);
+  const size = Math.round(0.55 * RATE);
+  // The first is left out: the rain is still dying away under it.
+  return Array.from({ length: count - 1 }, (_, i) => all.slice((i + 1) * size, (i + 2) * size));
+}
