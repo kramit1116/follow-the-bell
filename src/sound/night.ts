@@ -1,6 +1,6 @@
 // The night, made in code. It runs in a live page and in an OfflineAudioContext, so a bot can hear exactly
 // what a player hears.
-import { random, type Listener, type Wall } from '../core/world.ts';
+import { answers, random, type Listener, type Wall } from '../core/world.ts';
 import type { Ground, Reach } from '../core/engine.ts';
 
 export interface Options {
@@ -50,7 +50,7 @@ function level(ctx: BaseAudioContext, value: number) {
  * Puts a mono sound at a place round the head with the browser's measured head. Behind you it is also duller,
  * because no measured head fits every ear and front and back would sound alike.
  */
-export function placer(ctx: BaseAudioContext, out: AudioNode, behind = 9, fade = 0.9) {
+export function placer(ctx: BaseAudioContext, out: AudioNode, behind = 9, fade = 0.9, near = 1) {
   const input = ctx.createGain(), air = filter(ctx, 'lowpass', 18000), back = filter(ctx, 'highshelf', 3000), focus = ctx.createGain();
   const pan = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'linear', rolloffFactor: 0, positionZ: -1 });
   input.connect(air).connect(back).connect(focus).connect(pan).connect(out);
@@ -63,7 +63,8 @@ export function placer(ctx: BaseAudioContext, out: AudioNode, behind = 9, fade =
       back.gain.setTargetAtTime(-behind * Math.max(0, -Math.cos(a)), t, k);
       air.frequency.setTargetAtTime(Math.max(1500, 18000 * Math.exp(-far / 70)), t, k);
       focus.gain.setTargetAtTime(oneEar ? 10 ** ((-14 * (1 - Math.cos(a))) / 2 / 20) : 1, t, k);
-      input.gain.setTargetAtTime(1 / Math.max(1, far) ** fade, t, k);
+      // Closer than `near`, a voice grows no louder: nobody's ear should be rung.
+      input.gain.setTargetAtTime(1 / Math.max(near, far) ** fade, t, k);
     },
   };
 }
@@ -87,10 +88,10 @@ function jingle(ctx: BaseAudioContext, which: number, deep: boolean) {
 }
 
 /** A short burst of noise with a shape: feet, splashes, leaves. */
-function burst(ctx: BaseAudioContext, out: AudioNode, at: number, name: string, seconds: number, fall: number, type: BiquadFilterType, hz: number, gain: number, rise = 0.004) {
+function burst(ctx: BaseAudioContext, out: AudioNode, at: number, name: string, seconds: number, fall: number, type: BiquadFilterType, hz: number, gain: number, rise = 0.004, q = 0.7) {
   const b = buffer(ctx, name, seconds, (i, r) => (r() * 2 - 1) * Math.exp(-i / fall) * Math.min(1, i / (rise * ctx.sampleRate)), name.length * 7 + 3);
   const s = source(ctx, b);
-  s.connect(filter(ctx, type, hz)).connect(level(ctx, gain)).connect(out);
+  s.connect(filter(ctx, type, hz, q)).connect(level(ctx, gain)).connect(out);
   s.start(at);
 }
 
@@ -166,7 +167,7 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     return { p, on };
   });
   // Her anklet carries further than nature would let it: it has to be found through the rain.
-  const dog = placer(ctx, sum), tap = placer(ctx, sum, 9, 0.7), girl = placer(ctx, sum, 9, 0.7);
+  const dog = placer(ctx, sum), tap = placer(ctx, sum, 9, 0.7), girl = placer(ctx, sum, 9, 0.7, deep ? 5 : 3);
   // The water under the bridge: a wide, low rush that drowns whatever is far.
   const roar = [0, 1].map((i) => {
     const s = source(ctx, buffer(ctx, `roar${i}`, 5, white, 31 + i), true), p = placer(ctx, sum, 0, 0.3), on = level(ctx, 0);
@@ -183,7 +184,7 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
       for (const x of list) {
         if (x.kind === 'roar') {
           roar[x.part!]!.p.set(x, false, now);
-          roar[x.part!]!.on.gain.value = 0.9;
+          roar[x.part!]!.on.gain.value = 0.65;
           continue;
         }
         if (x.kind !== 'river') {
@@ -200,12 +201,14 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     },
     /** Standing still thins the rain; walking brings it back. */
     rain: (value: number, seconds = 0.3) => wet.setTargetAtTime(value, ctx.currentTime, seconds),
+    /** How loud the world is under the voice: 1 when nobody speaks. */
+    loudness: () => duck.gain.value,
     /** While someone speaks, the world drops by 10 dB. */
     duck: (on: boolean) => duck.gain.setTargetAtTime(on ? 0.32 : 1, ctx.currentTime, 0.12),
     ring(at: number) {
       if (!bell) return;
       const s = source(ctx, jingle(ctx, Math.floor(r() * 8), deep));
-      s.connect(level(ctx, deep ? 1.9 : 1.5)).connect(girl.input);
+      s.connect(level(ctx, deep ? 1.6 : 1.5)).connect(girl.input);
       s.start(at);
     },
     bark(at: number) {
@@ -225,7 +228,11 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
         burst(ctx, sum, at, `step${w}`, 0.14, 1400, 'lowpass', 500, 0.55);
         burst(ctx, sum, at + 0.11, `suck${w}`, 0.14, 1200, 'bandpass', 650, 0.35, 0.05);
       } else if (ground === 'grass') burst(ctx, sum, at, `swish${w}`, 0.3, 4200, 'highpass', 4200, 0.3, 0.07);
-      else for (let i = 0; i < 7; i++) burst(ctx, sum, at + i * 0.021 + r() * 0.012, `grit${(w + i) % 9}`, 0.012, 90, 'bandpass', 1600 + r() * 2200, 0.8, 0.0005);
+      else if (ground === 'wood') {
+        // A plank: a hollow knock with a short ring.
+        burst(ctx, sum, at, `plank${w}`, 0.16, 1000, 'bandpass', 260 + w * 12, 2.2, 0.001, 7);
+        burst(ctx, sum, at, `tock${w}`, 0.03, 150, 'bandpass', 1100, 0.45, 0.001, 2);
+      } else for (let i = 0; i < 7; i++) burst(ctx, sum, at + i * 0.021 + r() * 0.012, `grit${(w + i) % 9}`, 0.012, 90, 'bandpass', 1600 + r() * 2200, 0.8, 0.0005);
     },
     drip(at: number) {
       // Water falling into water: a small note that rises.
@@ -301,6 +308,10 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
     click(at: number) {
       burst(ctx, sum, at, 'click', 0.02, 60, 'bandpass', 3000, 0.6, 0.0005);
     },
+    /** A hand or a shin meeting the wooden rail. */
+    rail(at: number) {
+      for (const d of [0, 0.09]) burst(ctx, sum, at + d, 'rail', 0.2, 1400, 'bandpass', 430, 2.4 - d * 12, 0.001, 9);
+    },
     hedge(at: number) {
       burst(ctx, sum, at, 'leaves', 0.35, 3000, 'highpass', 2500, 0.25, 0.04);
     },
@@ -317,23 +328,20 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
         o.stop(t + 1.7);
       }
     },
-    /** One clap, and what each wall gives back: its mirror image, dulled and late. */
+    /**
+     * One clap, and what comes back. Stronger than nature and later, so that a person can hear two things and
+     * not one: a wall gives a sharp "tak" from its side, an opening a low empty "hoom".
+     */
     clap(at: number, me: Listener, walls: Wall[] = []) {
       const b = buffer(ctx, 'clap', 0.02, (i, q) => (q() * 2 - 1) * Math.exp(-i / 60), 5);
-      const one = (into: AudioNode, t: number, gain: number, cut: number) => {
-        const s = source(ctx, b);
-        s.connect(filter(ctx, 'lowpass', cut)).connect(level(ctx, gain)).connect(into);
-        s.start(t);
-      };
-      one(sum, at, 0.35, 9000);
-      for (const w of walls) {
-        const along = w.axis === 'x' ? me.y : me.x;
-        if (along < w.from || along > w.to) continue;
-        const image = w.axis === 'x' ? { x: 2 * w.at - me.x, y: me.y } : { x: me.x, y: 2 * w.at - me.y };
-        const dx = image.x - me.x, dy = image.y - me.y, far = Math.hypot(dx, dy);
-        const p = placer(ctx, sum, 0);
-        p.set({ far, angle: (Math.atan2(dx, dy) * 180) / Math.PI - me.heading }, false, true);
-        one(p.input, at + far / 343, 2.4, 6000);
+      const s = source(ctx, b);
+      s.connect(filter(ctx, 'lowpass', 9000)).connect(level(ctx, 0.35)).connect(sum);
+      s.start(at);
+      for (const a of answers(me, walls)) {
+        const p = placer(ctx, sum, 0, 0);
+        p.set(a, false, true);
+        if (a.hollow) burst(ctx, p.input, at + 0.1, 'hollow', 0.3, 3500, 'bandpass', 330, 3.2, 0.03, 8);
+        else burst(ctx, p.input, at + 0.06 + a.far * 0.012, 'wall', 0.06, 700, 'bandpass', 2600, 3 / (1 + a.far * 0.25), 0.001, 1.5);
       }
     },
   };

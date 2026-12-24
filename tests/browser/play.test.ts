@@ -21,6 +21,16 @@ async function open(query = '', size = { width: 390, height: 780 }) {
   await page.goto(`${server.url}?${query}`);
   return { page, errors };
 }
+/** The three bells of the check by ear; `?side=` says where the first is, and they swing from there. */
+async function byEar(page: Page, first: 'left' | 'right' = 'left') {
+  const other = first === 'left' ? 'right' : 'left';
+  for (const side of [first, other, first]) await page.click(`#${side}`);
+}
+const loud = (page: Page) => page.evaluate(() => Number(document.body.dataset.loud));
+const hide = (page: Page, hidden: boolean) => page.evaluate((v) => {
+  Object.defineProperty(document, 'hidden', { value: v, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
 const at = (page: Page) => page.evaluate(() => document.body.dataset.at!.split(' ').map(Number) as [number, number, number, number, number]);
 const stage = (page: Page) => page.evaluate(() => document.body.dataset.stage);
 
@@ -51,7 +61,7 @@ describe('the moment', () => {
     const { page, errors } = await open('chapter=5&seed=4&speed=4&side=left');
     await page.click('#lang:has-text("English")').catch(() => {});
     await page.click('#begin-reader');
-    await page.click('#left');
+    await byEar(page);
     await playThrough(page, (what) => page.evaluate((id) => document.getElementById(id)?.click(), what === 'walk' ? 'walk' : `turn-${what}`));
     await page.locator('#done').waitFor({ timeout: 30000 });
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('done');
@@ -62,8 +72,10 @@ describe('the moment', () => {
     const { page, errors } = await open('chapter=5&seed=7&speed=4&side=right');
     await page.locator('#begin').focus();
     await page.keyboard.press('Enter');
-    await page.locator('#right').focus();
-    await page.keyboard.press('Enter');
+    for (const side of ['right', 'left', 'right']) {
+      await page.locator(`#${side}`).focus();
+      await page.keyboard.press('Enter');
+    }
     await playThrough(page, (what) => page.keyboard.press({ walk: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' }[what]));
     await page.locator('#done').waitFor({ timeout: 30000 });
     expect(errors).toEqual([]);
@@ -74,7 +86,7 @@ describe('the night in order', () => {
   it('goes from the first chapter to the next, and remembers where they were', async () => {
     const { page, errors } = await open('seed=3&speed=4&side=left');
     await page.click('#begin');
-    await page.click('#left');
+    await byEar(page);
     for (const wait of ['tap', 'gate']) {
       await expect.poll(() => stage(page), { timeout: 60000 }).toBe(wait);
       for (let i = 0; i < 200 && (await stage(page)) === wait; i++) {
@@ -101,7 +113,7 @@ describe('the end of the night', () => {
   it('brings the power back, turns the light off, and says good night', async () => {
     const { page, errors } = await open('chapter=7&seed=3&speed=6&side=left');
     await page.click('#begin');
-    await page.click('#left');
+    await byEar(page);
     await expect.poll(() => stage(page)).toBe('pump');
     // The night can end between a look and a press: press whatever is still there.
     const tap = (id: string) => page.evaluate((i) => document.getElementById(i)?.click(), id);
@@ -132,17 +144,80 @@ describe('the end of the night', () => {
 });
 
 describe('the check by ear', () => {
-  it('offers one ear after two wrong answers, and keeps the deeper bell', async () => {
+  it('asks three times, on both sides, and says whether the press was taken', async () => {
+    const { page, errors } = await open('side=left');
+    await page.click('#begin');
+    await page.click('#left');
+    expect(await page.locator('#reply').innerText()).toMatch(/Once more|एक बार और/);
+    expect(await page.locator('#walk').count()).toBe(0);
+    // The second bell is on the other side: the same answer again is wrong, and starts the three over.
+    await page.click('#left');
+    expect(await page.locator('#reply').innerText()).toMatch(/other side|दूसरी ओर/);
+    await expect.poll(() => page.locator('.sr[aria-live]').innerText()).toMatch(/other side|दूसरी ओर/);
+    await byEar(page);
+    await page.locator('#walk').waitFor();
+    expect(errors).toEqual([]);
+  });
+
+  it('offers one ear after two wrong answers, keeps the deeper bell, and drops one ear when two hear', async () => {
     const { page } = await open('side=left');
     await page.click('#begin');
     await page.click('#right');
     expect(await page.locator('#one-ear').count()).toBe(0);
     await page.click('#right');
-    expect(await page.locator('#one-ear').count()).toBe(1);
     await page.click('#deeper');
-    await page.reload();
+    await page.click('#one-ear');
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('follow-the-bell')!) as { oneEar: boolean });
+    expect((await kept()).oneEar).toBe(true);
+    await page.click('#pause');
+    await page.click('#to-first');
     await page.click('#begin');
     expect(await page.locator('#deeper').getAttribute('aria-pressed')).toBe('true');
+    // Offered at once to someone who chose it before, and forgotten when three bells are placed rightly.
+    expect(await page.locator('#one-ear').count()).toBe(1);
+    await byEar(page);
+    expect((await kept()).oneEar).toBe(false);
+  });
+});
+
+describe('the voice', () => {
+  /** A voice list that arrives a little after it is first asked for, as Chrome's does. */
+  const slowVoices = () => {
+    const spoken: string[] = [];
+    let list: unknown[] = [];
+    let asked = false;
+    const synth = Object.assign(new EventTarget(), {
+      getVoices() {
+        if (!asked) {
+          asked = true;
+          setTimeout(() => {
+            list = ['hi-IN', 'en-IN'].map((lang) => ({ lang, localService: true }));
+            synth.dispatchEvent(new Event('voiceschanged'));
+          }, 600);
+        }
+        return list;
+      },
+      speak: (u: { text: string }) => { spoken.push(u.text); },
+      cancel: () => {},
+    });
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    Object.assign(window, { spoken, SpeechSynthesisUtterance: class { constructor(public text: string) {} } });
+  };
+  const spoken = (page: Page) => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
+
+  it('speaks the very first line, even when the voices are slow to come', async () => {
+    const page = await browser.newPage();
+    await page.addInitScript(slowVoices);
+    // Straight to the night by light, before the list has arrived.
+    await page.goto(`${server.url}?chapter=1&seed=2`);
+    await page.click('#begin-light');
+    await expect.poll(() => spoken(page)).toHaveLength(1);
+    expect((await spoken(page))[0]).toMatch(/nal|नल|tap/i);
+  });
+
+  it('says on the first screen when there is no voice', async () => {
+    const { page } = await open('speed=4');
+    await expect.poll(() => page.locator('.note').innerText()).toMatch(/voice|आवाज़/);
   });
 });
 
@@ -150,7 +225,7 @@ describe('for everyone', () => {
   it('pauses when out of sight and can be taken up again', async () => {
     const { page } = await open('side=left&seed=2');
     await page.click('#begin');
-    await page.click('#left');
+    await byEar(page);
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await page.locator('#go-on').waitFor();
     const where = await page.evaluate(() => document.body.dataset.at);
@@ -158,6 +233,53 @@ describe('for everyone', () => {
     expect(await page.evaluate(() => document.body.dataset.at)).toBe(where);
     await page.click('#go-on');
     await page.locator('#walk').waitFor();
+  });
+
+  it('says a cut line again after a pause, and the world comes back to full', async () => {
+    const { page } = await open('side=left&seed=2&chapter=5');
+    await page.click('#begin');
+    await byEar(page);
+    await expect.poll(() => loud(page)).toBeLessThan(0.5);
+    await page.click('#pause');
+    await page.click('#go-on');
+    expect(await page.locator('.sr[aria-live]').count()).toBe(1);
+    // The first line is said over (about four seconds), and then nothing holds the world down.
+    await expect.poll(() => loud(page), { timeout: 15000 }).toBeGreaterThan(0.95);
+  });
+
+  it('keeps the phone awake during a night, and lets it sleep when paused', async () => {
+    const page = await browser.newPage();
+    await page.addInitScript(() => {
+      const log: string[] = [];
+      Object.assign(window, { wakes: log });
+      Object.defineProperty(navigator, 'wakeLock', { value: { request: () => { log.push('awake'); return Promise.resolve({ release: () => { log.push('asleep'); return Promise.resolve(); } }); } } });
+    });
+    await page.goto(`${server.url}?side=left&seed=2`);
+    const wakes = () => page.evaluate(() => (window as unknown as { wakes: string[] }).wakes.at(-1));
+    await page.click('#begin');
+    await byEar(page);
+    await expect.poll(wakes).toBe('awake');
+    await hide(page, true);
+    await expect.poll(wakes).toBe('asleep');
+    await hide(page, false);
+    await page.click('#go-on');
+    await expect.poll(wakes).toBe('awake');
+  });
+
+  it('is silent when out of sight on any screen', async () => {
+    const page = await browser.newPage();
+    await page.addInitScript(() => {
+      const Real = AudioContext, all: AudioContext[] = [];
+      Object.assign(window, { all, AudioContext: class extends Real { constructor() { super(); all.push(this); } } });
+    });
+    await page.goto(`${server.url}?side=left&seed=2`);
+    const state = () => page.evaluate(() => (window as unknown as { all: AudioContext[] }).all.at(-1)!.state);
+    await page.click('#begin');
+    await expect.poll(state).toBe('running');
+    await hide(page, true);
+    await expect.poll(state).toBe('suspended');
+    await hide(page, false);
+    await expect.poll(state).toBe('running');
   });
 
   it.each([[390, 780], [820, 1180], [1440, 900]])('has nothing for axe to say at %sx%s, and large targets', async (width, height) => {
@@ -220,7 +342,7 @@ describe('large text', () => {
     const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(await wide()).toBeLessThanOrEqual(0);
     await page.click('#begin');
-    await page.click('#left');
+    await byEar(page);
     for (const id of ['say', 'pause', 'turn-left', 'turn-right', 'walk', 'clap']) {
       const box = (await page.locator(`#${id}`).boundingBox())!;
       expect(box.y + box.height, id).toBeLessThanOrEqual(641);

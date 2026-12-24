@@ -60,27 +60,47 @@ export function start(root: HTMLElement) {
   /** Each thing under your feet, and each clap, has its own short shake as well. */
   function shake(e: Event) {
     if (e.type === 'clap') navigator.vibrate?.(20);
-    else if (e.type === 'step') navigator.vibrate?.({ brick: [15], mud: [45], grass: [8, 30, 8], gravel: [6, 10, 6, 10, 6] }[e.ground]);
+    else if (e.type === 'step') navigator.vibrate?.({ brick: [15], wood: [25], mud: [45], grass: [8, 30, 8], gravel: [6, 10, 6, 10, 6] }[e.ground]);
   }
 
-  const voice = () => window.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(kept.lang));
+  const synth = window.speechSynthesis as SpeechSynthesis | undefined;
+  const voice = () => synth?.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(kept.lang));
+  // A browser fills its list of voices a little after it is first asked, so ask now and wait for it.
+  let listed = !synth || synth.getVoices().length > 0;
+  const voicesListed = new Promise<void>((resolve) => {
+    const done = () => { listed = true; resolve(); };
+    if (listed) return done();
+    synth!.addEventListener?.('voiceschanged', done, { once: true });
+    window.setTimeout(done, 2000 / speed);
+  });
+  function speak(text: string, v: SpeechSynthesisVoice, onend?: () => void) {
+    synth!.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/^(बिन्नी|Binni): /, ''));
+    u.voice = v;
+    u.lang = v.lang;
+    u.pitch = text.startsWith('बिन्नी') || text.startsWith('Binni') ? 1.6 : 1;
+    if (onend) u.onend = onend;
+    synth!.speak(u);
+  }
   /** A line is spoken by the phone's voice, or given to the screen reader, never both. */
   function tell(key: Key) {
     said = key;
     const text = t(key);
+    if (!kept.reader && !listed) {
+      // Hold the night for the voice, and say it when the list has come.
+      speaking = 3 / speed;
+      night?.duck(true);
+      const n = night;
+      void voicesListed.then(() => { if (night === n && said === key && !paused) tell(key); });
+      return;
+    }
     live.textContent = '';
     window.setTimeout(() => { live.textContent = text; }, 30);
     speaking = (0.8 + text.length * 0.075) / speed;
     const v = kept.reader ? undefined : voice();
     if (v) {
       live.setAttribute('aria-live', 'off');
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/^(बिन्नी|Binni): /, ''));
-      u.voice = v;
-      u.lang = v.lang;
-      u.pitch = text.startsWith('बिन्नी') || text.startsWith('Binni') ? 1.6 : 1;
-      u.onend = () => { speaking = Math.min(speaking, 0.2); };
-      window.speechSynthesis.speak(u);
+      speak(text, v, () => { speaking = Math.min(speaking, 0.2); });
     } else live.setAttribute('aria-live', 'assertive');
     // With no voice and no reader, the words are there to be read.
     // Someone who plays by light reads the words too.
@@ -89,8 +109,16 @@ export function start(root: HTMLElement) {
   }
 
   function hushVoice() {
-    window.speechSynthesis?.cancel();
+    synth?.cancel();
     speaking = 0;
+    night?.duck(false);
+  }
+
+  // The screen is black and the player stands still to listen: ask the phone not to sleep meanwhile.
+  let lock: Promise<WakeLockSentinel | undefined> | undefined;
+  function wake(on: boolean) {
+    void lock?.then((l) => l?.release()).catch(() => {});
+    lock = on ? navigator.wakeLock?.request('screen').catch(() => undefined) : undefined;
   }
 
   function audio() {
@@ -113,6 +141,7 @@ export function start(root: HTMLElement) {
 
   function stop() {
     clearInterval(timer);
+    wake(false);
     hushVoice();
     void ctx?.close();
     ctx = undefined;
@@ -123,9 +152,14 @@ export function start(root: HTMLElement) {
 
   function first() {
     stop();
+    paused = false;
+    live.textContent = '';
+    const note = h('p', { class: 'note' });
+    void voicesListed.then(() => { if (!voice()) note.textContent = t('noVoice'); });
     screen(h('div', { class: 'page' },
       h('h1', {}, t('title')),
       h('p', {}, t('intro')),
+      note,
       button(kept.chapter > 1 ? `${t('cont')}: ${t(`c${kept.chapter}` as Key)}` : t('begin'), () => { keep({ reader: false, light: false }); check(); }, { id: 'begin', class: 'main' }),
       button(t('beginReader'), () => { keep({ reader: true, light: false }); check(); }, { id: 'begin-reader' }),
       button(t('beginLight'), () => { keep({ reader: false, light: true }); play(); }, { id: 'begin-light' }),
@@ -135,23 +169,38 @@ export function start(root: HTMLElement) {
 
   // ---------- the check by ear ----------
 
-  function check(wrong = 0) {
+  /** Three bells, not all on one side: a lucky guess, a phone's speaker or one dead ear will not get through. */
+  function sides() {
+    const hook = query.get('side');
+    const one = hook ? (hook === 'left' ? -90 : 90) : Math.random() < 0.5 ? -90 : 90;
+    return [one, -one, hook || Math.random() < 0.5 ? one : -one];
+  }
+
+  function check(asks = sides(), right = 0, wrong = 0, reply?: Key) {
     stop();
-    const side = Math.random() < 0.5 ? -90 : 90;
-    const fixed = query.has('side') ? (query.get('side') === 'left' ? -90 : 90) : side;
+    const side = asks[right]!;
+    let later = 0;
     const ring = () => {
+      clearTimeout(later);
       const n = fresh();
       n.rain(0, 0.001);
-      n.place([{ kind: 'bell', angle: fixed, far: 2 }], true);
+      n.place([{ kind: 'bell', angle: side, far: 2 }], true);
       for (let i = 0; i < 4; i++) n.ring(ctx!.currentTime + 0.1 + i * 0.35);
     };
     const answer = (angle: number) => {
-      if (angle === fixed) return play();
-      check(wrong + 1);
+      clearTimeout(later);
+      synth?.cancel();
+      if (angle !== side) return check(sides(), 0, wrong + 1, 'otherSide');
+      if (right < 2) return check(asks, right + 1, wrong, 'yesAgain');
+      // Heard with two ears: forget any earlier night that was played with one.
+      keep({ oneEar: false });
+      play();
     };
+    const oneEarOffered = wrong > 1 || kept.oneEar;
     screen(h('div', { class: 'page' },
       h('h1', {}, t('which')),
-      wrong > 1 && h('p', { role: 'status' }, t('oneEar')),
+      !!reply && h('p', { 'aria-hidden': 'true', id: 'reply' }, t(reply)),
+      wrong > 1 && h('p', {}, t('oneEar')),
       h('div', { class: 'row' }, button(t('left'), () => answer(-90), { id: 'left', class: 'main' }), button(t('right'), () => answer(90), { id: 'right', class: 'main' })),
       button(t('again'), ring, { id: 'again' }),
       button(t('deeper'), () => {
@@ -159,9 +208,19 @@ export function start(root: HTMLElement) {
         document.getElementById('deeper')!.setAttribute('aria-pressed', String(kept.deep));
         ring();
       }, { id: 'deeper', 'aria-pressed': String(kept.deep) }),
-      wrong > 1 && button(t('oneEarPlay'), () => { keep({ oneEar: true }); play(); }, { id: 'one-ear' })));
-    ring();
+      oneEarOffered && button(t('oneEarPlay'), () => { clearTimeout(later); keep({ oneEar: true }); play(); }, { id: 'one-ear' })));
     document.getElementById('again')!.focus();
+    live.textContent = '';
+    if (!reply) return ring();
+    // Say whether the press was taken, then ring again.
+    const text = `${t(reply)}${wrong > 1 && reply === 'otherSide' ? ` ${t('oneEar')}` : ''}`;
+    live.setAttribute('aria-live', 'assertive');
+    window.setTimeout(() => { live.textContent = text; }, 30);
+    const v = kept.reader ? undefined : voice();
+    if (v) { live.setAttribute('aria-live', 'off'); speak(text, v); }
+    fresh();
+    const n = night;
+    later = window.setTimeout(() => { if (night === n) ring(); }, (400 + text.length * 70) / speed);
   }
 
   // ---------- the night ----------
@@ -211,12 +270,14 @@ export function start(root: HTMLElement) {
       // Small steps, so that a fast test walks the same path as a slow player.
       for (let left = dt; left > 0 && state.stage !== 'done'; left -= 0.1) advance(null, Math.min(0.1, left));
       if (state.stage === 'done') advance(null, 0.05 * speed);
+      document.body.dataset.loud = night?.loudness().toFixed(2) ?? '';
     }, 50);
   }
 
-  function play() {
+  /** `again` keeps the night: the same hands, the same hiding places. */
+  function play(again = false) {
     stop();
-    seed = fixedSeed || 1 + Math.floor(Math.random() * 100000);
+    seed = fixedSeed || (again ? seed : 1 + Math.floor(Math.random() * 100000));
     began = NUMBERS.includes(Number(query.get('chapter')) as 1) ? Number(query.get('chapter')) : kept.chapter;
     chapter = chapterOf(began, seed);
     fresh();
@@ -227,6 +288,7 @@ export function start(root: HTMLElement) {
     night!.place(reaches(chapter, state), true);
     sound(opening.events);
     run();
+    wake(true);
   }
 
   function showPlay() {
@@ -251,13 +313,31 @@ export function start(root: HTMLElement) {
   function pause() {
     if (!night || paused) return;
     paused = true;
+    const cut = speaking > 0;
     hushVoice();
+    wake(false);
     void ctx?.suspend();
     screen(h('div', { class: 'page' },
       h('h1', {}, t('paused')),
-      button(t('goOn'), () => { paused = false; void ctx!.resume(); showPlay(); last = performance.now(); }, { id: 'go-on', class: 'main' }),
-      button(t('restart'), play, { id: 'restart' }),
-      button(t('otherLang'), () => { keep({ lang: kept.lang === 'hi' ? 'en' : 'hi' }); paused = false; pause(); }, { id: 'lang' })));
+      button(t('goOn'), () => {
+        paused = false;
+        void ctx!.resume();
+        showPlay();
+        last = performance.now();
+        wake(true);
+        // A line that was cut off is said again, from the start.
+        if (cut) tell(said);
+      }, { id: 'go-on', class: 'main' }),
+      button(t('restart'), () => play(true), { id: 'restart' }),
+      button(t('toFirst'), () => { first(); document.getElementById('begin')!.focus(); }, { id: 'to-first' }),
+      button(t('otherLang'), () => {
+        keep({ lang: kept.lang === 'hi' ? 'en' : 'hi' });
+        paused = false;
+        // Pausing anew must still know that a line was cut off.
+        speaking = cut ? 0.1 : 0;
+        pause();
+        document.getElementById('lang')!.focus();
+      }, { id: 'lang' })));
     document.getElementById('go-on')!.focus();
   }
 
@@ -266,10 +346,12 @@ export function start(root: HTMLElement) {
     const next = after(chapter.n);
     keep({ chapter: next ?? 1 });
     if (!next) return lastMoments();
+    wake(false);
+    live.textContent = '';
     screen(h('div', { class: 'page' },
       h('h1', { id: 'done', tabindex: '-1' }, t(`done${chapter.n}` as Key)),
-      button(`${t('nextPart')}: ${t(`c${next}` as Key)}`, play, { id: 'next', class: 'main' }),
-      button(t('restart'), () => { keep({ chapter: chapter.n }); play(); }, { id: 'restart' })));
+      button(`${t('nextPart')}: ${t(`c${next}` as Key)}`, () => play(), { id: 'next', class: 'main' }),
+      button(t('restart'), () => { keep({ chapter: chapter.n }); play(true); }, { id: 'restart' })));
     document.getElementById('done')!.focus();
   }
 
@@ -278,18 +360,38 @@ export function start(root: HTMLElement) {
     const n = night!;
     screen(h('div', { class: 'page', id: 'ending' }, shown, h('h1', { class: 'sr' }, t('done7'))));
     n.duck(false);
-    const later = (seconds: number, what: () => void) => window.setTimeout(() => { if (night === n) what(); }, (seconds * 1000) / speed);
-    later(1.5, () => { n.powerBack(ctx!.currentTime + 0.05); tell('cheer'); });
-    later(10, () => { n.duck(false); tell('lightOff'); });
-    later(14, () => { n.duck(false); n.click(ctx!.currentTime + 0.05); shown.textContent = ''; });
-    later(16, () => n.rain(0.5, 2));
-    later(19, () => n.ring(ctx!.currentTime + 0.05));
-    later(22, () => {
-      screen(h('div', { class: 'page' },
-        h('h1', { id: 'done', tabindex: '-1' }, t('theEnd')),
-        button(t('fromStart'), () => first(), { id: 'again-all', class: 'main' })));
-      document.getElementById('done')!.focus();
-    });
+    /** A line, and the world back at full when it has been said. */
+    const line = (key: Key) => {
+      tell(key);
+      window.setTimeout(() => { if (night === n) { speaking = 0; n.duck(false); } }, (800 + t(key).length * 75) / speed);
+    };
+    // The fan, the radio and the lane are heard first, at their full loudness, and only then named.
+    const script: [number, () => void][] = [
+      [1.5, () => n.powerBack(ctx!.currentTime + 0.05)],
+      [6, () => line('cheer')],
+      [12, () => line('lightOff')],
+      [16, () => { n.click(ctx!.currentTime + 0.05); shown.textContent = ''; }],
+      [18, () => n.rain(0.5, 2)],
+      // Her bell once, from across the room, as she turns over.
+      [21, () => { n.place([{ kind: 'bell', angle: 70, far: 4 }], true); n.ring(ctx!.currentTime + 0.05); }],
+      [24, () => {
+        clearInterval(timer);
+        wake(false);
+        live.textContent = '';
+        screen(h('div', { class: 'page' },
+          h('h1', { id: 'done', tabindex: '-1' }, t('theEnd')),
+          button(t('fromStart'), () => first(), { id: 'again-all', class: 'main' })));
+        document.getElementById('done')!.focus();
+      }],
+    ];
+    // Its own clock, which waits while the screen is out of sight.
+    let at = 0;
+    timer = window.setInterval(() => {
+      if (document.hidden) return;
+      at += 0.1 * speed;
+      while (script.length && at >= script[0]![0] && night === n) script.shift()![1]();
+      document.body.dataset.loud = n.loudness().toFixed(2);
+    }, 100);
   }
 
   addEventListener('keydown', (e) => {
@@ -299,7 +401,13 @@ export function start(root: HTMLElement) {
     else if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); act('walk'); }
     else if (e.code === 'Escape') pause();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && document.querySelector('.play')) pause(); });
+  // Out of sight, nothing sounds, whichever screen it is; and a night being played pauses.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (document.querySelector('.play')) pause();
+      else void ctx?.suspend();
+    } else if (!paused) void ctx?.resume();
+  });
 
   first();
 }
