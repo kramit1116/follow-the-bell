@@ -23,3 +23,28 @@ export function random(seed: number) {
   next();
   return next;
 }
+
+export interface Answer extends Bearing { /** An opening: a low, empty sound where a wall would answer sharply. */ hollow: boolean }
+/** How far off a wall can still be heard to answer, and how near an opening must be to sound hollow. */
+export const EARSHOT = 8;
+export const HOLLOW = 3.5;
+
+/** What a clap gets back, to the north, south, east and west of where it is made. */
+export function answers(me: Listener, walls: Wall[] = []): Answer[] {
+  const out: Answer[] = [];
+  for (const [axis, sign, to] of [['y', 1, 0], ['x', 1, 90], ['y', -1, 180], ['x', -1, 270]] as const) {
+    const at = axis === 'x' ? me.x : me.y, along = axis === 'x' ? me.y : me.x;
+    const ahead = walls.filter((w) => w.axis === axis && (w.at - at) * sign > 0);
+    const wall = Math.min(...ahead.filter((w) => along >= w.from && along <= w.to).map((w) => Math.abs(w.at - at)));
+    // An opening is a line of wall that goes on both before and after you, but not here.
+    const gap = Math.min(...ahead.filter((w) => {
+      const line = ahead.filter((o) => o.at === w.at);
+      return !line.some((o) => along >= o.from && along <= o.to)
+        && line.some((o) => o.to < along && along - o.to < 4) && line.some((o) => o.from > along && o.from - along < 4);
+    }).map((w) => Math.abs(w.at - at)));
+    const hollow = gap < wall && gap <= HOLLOW;
+    const far = hollow ? gap : wall;
+    if (hollow || far <= EARSHOT) out.push({ far, angle: ((to - me.heading + 540) % 360) - 180, hollow });
+  }
+  return out;
+}

@@ -6,7 +6,7 @@ import { bearing, type Listener, type Point, type Wall } from './world.ts';
 export const SPEED = 1.1;
 export const TURN = 30;
 
-export type Ground = 'brick' | 'mud' | 'grass' | 'gravel';
+export type Ground = 'brick' | 'mud' | 'grass' | 'gravel' | 'wood';
 export interface Rect { x0: number; x1: number; y0: number; y1: number }
 export const inside = (p: Point, r: Rect) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1;
 
@@ -27,10 +27,11 @@ export interface State {
   ringIn: number;
   thingIn: number;
   stepIn: number;
-  /** For helping someone who is stuck: the closest they have come, and how long ago they last came closer. */
+  /** For helping someone who is stuck: what they are making for, the closest they have come to it, and how long ago they last came closer. */
+  aim: string;
   closest: number;
   stuck: number;
-  /** Seconds since the feet left the path. */
+  /** Seconds since the feet left the path, or whether they are in a wrong yard. */
   off: number;
 }
 
@@ -38,7 +39,7 @@ export type Action = 'left' | 'right' | 'walk' | 'clap';
 
 export type Event =
   | { type: 'ring'; delay: number }
-  | { type: 'bark' | 'drip' | 'bleat' | 'splash' | 'hedge' | 'thud' | 'clap' | 'turn' | 'hand' }
+  | { type: 'bark' | 'drip' | 'bleat' | 'splash' | 'hedge' | 'thud' | 'rail' | 'clap' | 'turn' | 'hand' }
   | { type: 'step'; ground: Ground }
   | { type: 'say'; key: Key };
 
@@ -58,8 +59,10 @@ export interface Chapter {
   things: Thing[];
   ground(p: Point): Ground;
   begin(seed: number): { me: Listener; girl: Point; goal: Point; stage: string; say: Key };
-  /** Moves her and the story on. */
-  update(s: State, dt: number, emit: (e: Event) => void): void;
+  /** A rail that the feet cannot pass. */
+  rail?(from: Point, to: Point): boolean;
+  /** Moves her and the story on. While `speaking`, she does not run off before her line is over. */
+  update(s: State, dt: number, emit: (e: Event) => void, speaking: boolean): void;
   /** How her anklet sounds now: calling from where she stands, step by step as she walks, or not at all. */
   anklet(s: State): 'calling' | 'walking' | null;
 }
@@ -81,22 +84,34 @@ export function towards(from: Point, to: Point, metres: number): Point {
   return { x: from.x + ((to.x - from.x) / d) * metres, y: from.y + ((to.y - from.y) / d) * metres };
 }
 
-/** Counts how long since they last came a metre closer. True once, when `after` seconds have passed. */
-export function stuck(s: State, dt: number, after: number): boolean {
-  const d = far(s);
-  if (d < s.closest - 1) {
+/**
+ * Counts how long since they last came a metre closer to what they are making for. Gives 1, 2, 3 and so on each
+ * time another `every` seconds have passed like that, and otherwise 0.
+ */
+export function stuck(s: State, dt: number, every: number, aim: string, to: Point): number {
+  const d = bearing(s.me, to).far;
+  if (s.aim !== aim || d < s.closest - 1) {
+    s.aim = aim;
     s.closest = d;
     s.stuck = 0;
-    return false;
+    return 0;
   }
+  const before = Math.floor(s.stuck / every);
   s.stuck += dt;
-  return s.stuck > after && s.stuck - dt <= after;
+  const now = Math.floor(s.stuck / every);
+  return now > before ? now : 0;
+}
+
+/** What she says about where a place lies, for someone facing as they are now. */
+export function whichWay(s: State, to: Point): Key {
+  const { angle } = bearing(s.me, to);
+  return Math.abs(angle) <= 45 ? 'wayAhead' : Math.abs(angle) >= 135 ? 'wayBehind' : angle > 0 ? 'wayRight' : 'wayLeft';
 }
 
 export function start(chapter: Chapter, seed: number): { state: State; events: Event[] } {
   const b = chapter.begin(seed);
   return {
-    state: { chapter: chapter.n, seed, me: b.me, girl: b.girl, goal: b.goal, stage: b.stage, walking: false, still: 0, time: 0, ringIn: 0.6, thingIn: 3, stepIn: 0, closest: Infinity, stuck: 0, off: 0 },
+    state: { chapter: chapter.n, seed, me: b.me, girl: b.girl, goal: b.goal, stage: b.stage, walking: false, still: 0, time: 0, ringIn: 0.6, thingIn: 3, stepIn: 0, aim: '', closest: Infinity, stuck: 0, off: 0 },
     events: [{ type: 'say', key: b.say }],
   };
 }
@@ -104,7 +119,7 @@ export function start(chapter: Chapter, seed: number): { state: State; events: E
 /** How much of the rain is heard: standing still, the world opens. */
 export const rainLevel = (s: State) =>
   // Someone who has been stuck a while gets a breath in the rain, four seconds long.
-  s.stuck > 40 && s.stuck < 44 ? 0.15 : s.walking ? 1 : 1 - 0.6 * Math.min(1, s.still / 3);
+  s.stuck >= 40 && s.stuck % 40 < 4 ? 0.15 : s.walking ? 1 : 1 - 0.6 * Math.min(1, s.still / 3);
 
 /** While `speaking`, nothing that matters is sounded, so that no bell is lost under a voice. */
 export function step(chapter: Chapter, from: State, action: Action | null, dt: number, speaking = false): { state: State; events: Event[] } {
@@ -132,9 +147,9 @@ export function step(chapter: Chapter, from: State, action: Action | null, dt: n
     const a = (s.me.heading * Math.PI) / 180;
     const x = s.me.x + Math.sin(a) * SPEED * dt, y = s.me.y + Math.cos(a) * SPEED * dt;
     const wall = chapter.walls?.find((w) => blocks(w, s.me, { x, y }));
-    if (wall) {
+    if (wall || chapter.rail?.(s.me, { x, y })) {
       s.walking = false;
-      emit({ type: 'thud' });
+      emit({ type: wall ? 'thud' : 'rail' });
     } else {
       s.me.x = x;
       s.me.y = y;
@@ -159,7 +174,7 @@ export function step(chapter: Chapter, from: State, action: Action | null, dt: n
     }
   }
 
-  chapter.update(s, dt, emit);
+  chapter.update(s, dt, emit, speaking);
 
   // Her anklet. Three strokes and a rest while she stands; with every few steps while she moves.
   s.ringIn -= dt;

@@ -3,7 +3,7 @@ import { underfoot, groundFor } from '../../src/core/chapters/underfoot.ts';
 import { EDGE, BOUNDS } from '../../src/core/chapters/river.ts';
 import { far, rainLevel, reaches, start, step, type Action, type Chapter, type Event, type State } from '../../src/core/engine.ts';
 import { after, chapter, NUMBERS } from '../../src/core/story.ts';
-import { bearing, random, type Point } from '../../src/core/world.ts';
+import { answers, bearing, random, type Point } from '../../src/core/world.ts';
 import { S } from '../../src/strings.ts';
 
 function run(c: Chapter, from: State, seconds: number, speaking = false) {
@@ -135,9 +135,23 @@ describe('the light goes', () => {
     }
   });
 
-  it('puts the tap on the right some nights and the left on others', () => {
-    const sides = new Set(Array.from({ length: 20 }, (_, i) => Math.sign(begin(1, i + 1).s.girl.x)));
+  it('puts the tap on the right some nights and the left on others, always with her beside it', () => {
+    const sides = new Set<number>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const { c, s } = begin(1, seed);
+      const tap = c.things[0]!.at;
+      sides.add(Math.sign(tap.x));
+      expect(Math.hypot(tap.x - s.girl.x, tap.y - s.girl.y), `seed ${seed}`).toBeLessThanOrEqual(2);
+    }
     expect(sides.size).toBe(2);
+  });
+
+  it('lets her finish speaking before she runs, so that her bells are heard going away', () => {
+    const { c, s } = begin(1, 3);
+    const there = go(c, s, (x) => x.girl, (x) => x.stage !== 'tap');
+    expect(run(c, there, 5, true).state.girl).toEqual(there.girl);
+    const ran = run(c, there, 4);
+    expect(ran.events.filter((e) => e.type === 'ring').length).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -226,6 +240,91 @@ describe('the river', () => {
   it('tells sound, light and tests the same things', () => {
     const { c, s } = lost(1);
     expect(reaches(c, s).map((x) => x.kind)).toEqual(['bell', 'dog', 'river', 'river', 'river']);
+  });
+});
+
+describe('someone who is lost', () => {
+  /** Does nothing but stand, or walk into things, for five minutes: the longest silence from her in words. */
+  function longestWithoutHelp(n: number, seed: number, first: Action[] = []) {
+    const { c, s } = begin(n, seed);
+    let state = s;
+    for (const a of first) state = press(c, state, a);
+    let quiet = 0, longest = 0;
+    for (let t = 0; t < 300 && state.stage !== 'done'; t += 0.1) {
+      const r = step(c, state, null, 0.1);
+      state = r.state;
+      quiet = says(r.events).length ? 0 : quiet + 0.1;
+      longest = Math.max(longest, quiet);
+    }
+    return longest;
+  }
+
+  it.each(NUMBERS)('chapter %s: standing still or walked into a corner, something is said within 90 seconds', (n) => {
+    for (const seed of [1, 2, 3, 4]) {
+      expect(longestWithoutHelp(n, seed), `seed ${seed}, standing`).toBeLessThanOrEqual(90);
+      expect(longestWithoutHelp(n, seed, ['left', 'left', 'left', 'walk']), `seed ${seed}, walked off west`).toBeLessThanOrEqual(90);
+    }
+  });
+
+  it('is found by the river even before the goat, and after it', () => {
+    const { c, s } = lost(2);
+    expect(says(run(c, s, 90).events).some((k) => k.startsWith('way'))).toBe(true);
+  });
+
+  it('is told which way, as they are facing', () => {
+    // At the start of the path, turned round: the bricks are behind.
+    const { c, s } = begin(2, 1);
+    const x = press(c, press(c, press(c, press(c, press(c, press(c, s, 'left'), 'left'), 'left'), 'left'), 'left'), 'left');
+    expect(says(run(c, x, 45).events)).toEqual(['wayBehind']);
+  });
+
+  it('on which hand the pump is', () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const { c, s } = begin(7, seed);
+      const { angle } = bearing(s.me, c.things[0]!.at);
+      const heard = says(run(c, s, 45).events);
+      expect(heard, `seed ${seed}`).toEqual([Math.abs(angle) <= 45 ? 'wayAhead' : angle > 0 ? 'wayRight' : 'wayLeft']);
+    }
+  });
+
+  it('hears her giggle from the right opening after a long while, and hears whose yard is wrong', () => {
+    const { c, s } = begin(3, 1);
+    expect(run(c, s, 55).events.some((e) => e.type === 'ring')).toBe(true);
+    // Walk into the first yard, listening to everything said on the way.
+    const side = Math.sign(s.girl.x);
+    let state: State = { ...s, me: { x: 0, y: 5.25, heading: side > 0 ? 90 : 270 } };
+    state = press(c, state, 'walk');
+    const r = run(c, state, 6);
+    expect(says(r.events).filter((k) => k === 'wrongYard')).toEqual(['wrongYard']);
+  });
+});
+
+describe('walls that answer', () => {
+  it('give a sharp answer from a wall and an empty one from an opening', () => {
+    const { c } = begin(3, 1);
+    const side = Math.sign(begin(3, 1).s.girl.x);
+    const facing = { heading: side > 0 ? 90 : 270 };
+    const ahead = (y: number) => answers({ x: 0, y, ...facing }, c.walls).find((a) => Math.abs(a.angle) < 1);
+    expect(ahead(2)).toMatchObject({ far: 2, hollow: false });
+    expect(ahead(5.25)).toMatchObject({ far: 2, hollow: true });
+    expect(ahead(11.25)).toMatchObject({ far: 2, hollow: true });
+  });
+});
+
+describe('the bridge has a rail', () => {
+  it('stops feet that stray from the deck, with wood under them on it', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const { c, s } = begin(6, seed);
+      // Onto the deck, then straight on: the way bends, and the rail stops whoever does not.
+      let x = go(c, s, () => ({ x: 0, y: 12 }), (v) => v.me.y >= 11.5);
+      expect(c.ground(x.me)).toBe('wood');
+      if (!x.walking) x = press(c, x, 'walk');
+      while (x.me.heading !== 0) x = press(c, x, x.me.heading < 180 ? 'left' : 'right');
+      const r = run(c, x, 20);
+      expect(r.events.some((e) => e.type === 'rail'), `seed ${seed}`).toBe(true);
+      expect(r.state.walking).toBe(false);
+      expect(Math.abs(r.state.me.x)).toBeLessThan(5);
+    }
   });
 });
 

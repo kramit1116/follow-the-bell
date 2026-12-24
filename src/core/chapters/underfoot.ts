@@ -1,6 +1,6 @@
 // Chapter two: underfoot. Keep to the brick path home through the school garden. She walks behind you,
 // so listen that she is still there. The path turns twice, and your feet are what tell you.
-import { far, inside, towards, type Chapter, type Ground, type Rect, type State } from '../engine.ts';
+import { far, inside, stuck, towards, whichWay, type Chapter, type Ground, type Rect, type State } from '../engine.ts';
 import { random, type Point } from '../world.ts';
 
 /** The brick path, for a night that turns first to the right. A night that turns left is its mirror. */
@@ -26,6 +26,18 @@ function along(s: State): Point[] {
   return [{ x: 0, y: 8.7 }, { x: 10, y: 8.7 }, END].map((p) => mirror(p, side));
 }
 
+/** Where the path goes next from here: the corner ahead, or for someone beside it the nearest brick. */
+function onward(seed: number, s: State): { aim: string; to: Point } {
+  const side = sideOf(seed), p = mirror(s.me, side);
+  if (groundFor(seed, s.me) !== 'brick') {
+    const near = PATH.map((r) => ({ x: Math.max(r.x0 + 0.6, Math.min(r.x1 - 0.6, p.x)), y: Math.max(r.y0 + 0.6, Math.min(r.y1 - 0.6, p.y)) }))
+      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]!;
+    return { aim: 'back', to: mirror(near, side) };
+  }
+  const stretch = p.x < 1.3 && p.y < 7.4 ? 0 : p.x < 8.7 ? 1 : 2;
+  return { aim: `path${stretch}`, to: along(s)[stretch]! };
+}
+
 export function underfoot(seed: number): Chapter {
   return {
     n: 2,
@@ -41,6 +53,9 @@ export function underfoot(seed: number): Chapter {
       const wasOff = s.off;
       s.off = under === 'brick' ? 0 : s.off + dt;
       if (s.off > 2.5 && wasOff <= 2.5) emit({ type: 'say', key: under === 'grass' ? 'onGrass' : under === 'mud' ? 'onMud' : 'onGravel' });
+      // Someone who is getting nowhere is told which way the path goes.
+      const next = onward(seed, s);
+      if (stuck(s, dt, 40, next.aim, next.to)) emit({ type: 'say', key: whichWay(s, next.to) });
       // She comes along the brick behind you, and never leaves it.
       if (under === 'brick' && far(s) > 1.4) {
         // The next corner she has not passed, or you.

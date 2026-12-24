@@ -1,5 +1,5 @@
 // Chapter five: the river. Keep it on your left; a goat bolts, she runs after it, and you have lost her.
-import { far, stuck, towards, type Chapter } from '../engine.ts';
+import { far, stuck, towards, whichWay, type Chapter } from '../engine.ts';
 import { random } from '../world.ts';
 
 export const RIVER_X = -9;
@@ -25,11 +25,14 @@ export const river: Chapter = {
     const goat = { x: Math.sin(angle) * far, y: GOAT_AT + Math.cos(angle) * far };
     return { me: { x: 0, y: 0, heading: 0 }, girl: { x: 1.2, y: 0.4 }, goal: goat, stage: 'together', say: 'riverStart' };
   },
-  update(s, dt, emit) {
+  update(s, dt, emit, speaking) {
     if (s.stage === 'together') {
       // She walks at your right hand, ringing as she goes.
       const a = ((s.me.heading + 90) * Math.PI) / 180;
       s.girl = towards(s.girl, { x: s.me.x + Math.sin(a) * 1.2, y: s.me.y + Math.cos(a) * 1.2 }, 2 * dt);
+      // Someone who does not find the way north is told it.
+      const on = { x: s.me.x, y: GOAT_AT + 3 };
+      if (stuck(s, dt, 30, 'north', on)) emit({ type: 'say', key: whichWay(s, on) });
       if (s.me.y >= GOAT_AT) {
         s.stage = 'chase';
         s.walking = false;
@@ -37,20 +40,23 @@ export const river: Chapter = {
         emit({ type: 'say', key: 'goat' });
       }
     } else if (s.stage === 'chase') {
-      s.girl = towards(s.girl, s.goal, 4 * dt);
+      if (!speaking) s.girl = towards(s.girl, s.goal, 4 * dt);
       if (s.girl.x === s.goal.x && s.girl.y === s.goal.y) {
         s.stage = 'lost';
-        s.closest = far(s);
+        s.aim = '';
         s.stuck = 0;
         s.ringIn = 3;
         emit({ type: 'say', key: 'lost' });
       }
     } else if (s.stage === 'lost') {
       // Being lost costs nothing: after a while the rain takes a breath, and later she comes part of the way.
-      if (stuck(s, dt, 40)) s.ringIn = 0.5;
-      if (s.stuck > 120) {
+      const times = stuck(s, dt, 40, 'lost', s.girl);
+      // Forty seconds: a breath in the rain and her bells. Eighty: which way. Two minutes: she comes part of the way.
+      if (times) s.ringIn = 0.5;
+      if (times === 2) emit({ type: 'say', key: whichWay(s, s.girl) });
+      if (times >= 3) {
         s.girl = towards(s.girl, s.me, far(s) / 2);
-        s.closest = far(s);
+        s.aim = '';
         s.stuck = 0;
         emit({ type: 'say', key: 'comingBack' });
       }

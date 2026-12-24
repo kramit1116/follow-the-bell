@@ -1,6 +1,6 @@
 // Chapter three: walls. A lane with a soft hedge on one hand and a brick wall on the other. Clap, and the wall
 // answers; an opening does not. She has gone home through the third opening, and waits there without a sound.
-import { far, type Chapter } from '../engine.ts';
+import { far, stuck, whichWay, type Chapter } from '../engine.ts';
 import { random, type Wall } from '../world.ts';
 
 /** Where the three openings are, going north. */
@@ -32,8 +32,18 @@ export function walls(seed: number): Chapter {
     things: [{ kind: 'dog', at: { x: -x(30), y: 40 }, every: 9 }],
     ground: () => 'brick',
     begin: () => ({ me: { x: 0, y: 0, heading: 0 }, girl: { ...home }, goal: home, stage: 'lane', say: side > 0 ? 'laneRight' : 'laneLeft' }),
-    update(s, _dt, emit) {
+    update(s, dt, emit) {
       const [a, b] = GAPS[2]!;
+      if (s.stage === 'lane') {
+        const yard = GAPS.slice(0, 2).find(([y0, y1]) => s.me.x * side > 2.6 && s.me.y > y0 - 1 && s.me.y < y1 + 1);
+        // A wrong yard answers back, once each time you step into it.
+        if (yard && !s.off) emit({ type: 'say', key: 'wrongYard' });
+        s.off = yard ? 1 : 0;
+        // Out of a wrong yard, then up the lane, then in at the third opening.
+        const mid = (a + b) / 2;
+        const to = yard ? { x: 0, y: (yard[0] + yard[1]) / 2 } : { x: Math.abs(s.me.y - mid) < 1 ? x(5) : 0, y: mid };
+        if (stuck(s, dt, 40, yard ? 'yard' : 'lane', to)) emit({ type: 'say', key: whichWay(s, to) });
+      } else if (s.stage === 'found' && stuck(s, dt, 40, 'found', s.girl)) emit({ type: 'say', key: whichWay(s, s.girl) });
       if (s.stage === 'lane' && s.me.x * side > 3.5 && s.me.y > a && s.me.y < b) {
         s.stage = 'found';
         s.ringIn = 0.3;
@@ -44,6 +54,7 @@ export function walls(seed: number): Chapter {
         emit({ type: 'hand' });
       }
     },
-    anklet: (s) => (s.stage === 'found' ? 'calling' : null),
+    // After a long while without getting nearer, she cannot help giggling her bells from where she waits.
+    anklet: (s) => (s.stage === 'found' || (s.stage === 'lane' && s.stuck >= 40 && s.stuck % 40 < 9) ? 'calling' : null),
   };
 }

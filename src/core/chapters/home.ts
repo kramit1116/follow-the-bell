@@ -1,6 +1,6 @@
 // Chapter seven: home. Everything together: the drip of your own pump, a clap to find the door in the wall,
 // and her sleepy bells behind you.
-import { far, towards, type Chapter } from '../engine.ts';
+import { far, stuck, towards, whichWay, type Chapter } from '../engine.ts';
 import { random } from '../world.ts';
 
 export const DOOR = 1.4;
@@ -23,6 +23,10 @@ export function home(seed: number): Chapter {
     begin: () => ({ me: { x: 0, y: 0, heading: 0 }, girl: { x: 0, y: -1.2 }, goal: door, stage: 'pump', say: 'homeStart' }),
     update(s, dt, emit) {
       if (far(s) > 1.3) s.girl = towards(s.girl, s.me, 1.2 * dt);
+      // Someone who is getting nowhere is told on which hand the pump is, and then the door.
+      const lined = Math.abs(s.me.x - door.x) < 0.5 && s.me.y > door.y - 2;
+      const to = s.stage === 'pump' ? pump : { x: door.x, y: lined ? door.y + 1 : door.y - 1.2 };
+      if (stuck(s, dt, 40, s.stage === 'pump' ? 'pump' : lined ? 'through' : 'door', to)) emit({ type: 'say', key: whichWay(s, to) });
       if (s.stage === 'pump' && Math.hypot(s.me.x - pump.x, s.me.y - pump.y) < 2) {
         s.stage = 'door';
         s.walking = false;

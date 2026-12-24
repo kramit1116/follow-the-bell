@@ -2,13 +2,13 @@
 // bearing around you, as strong as it would be at the ear. It is drawn from the same list the sound is made
 // from, and nothing the rain would drown is ever drawn.
 import type { Event, Ground, Reach } from '../core/engine.ts';
-import type { Wall, Listener } from '../core/world.ts';
+import { answers, type Wall, type Listener } from '../core/world.ts';
 
 /** Something that has just sounded, and how long ago. */
 export interface Ping { kind: 'bell' | 'dog' | 'tap' | 'echo' | 'clap'; angle: number; far: number; age: number }
 export interface View { reaches: Reach[]; pings: Ping[]; ground: { kind: Ground; age: number } | null; rain: number }
 
-export const COLOUR = { bell: [217, 154, 60], tap: [110, 170, 230], dog: [200, 100, 110], river: [40, 120, 85], echo: [255, 250, 140], clap: [120, 140, 210], brick: [200, 90, 60], mud: [130, 100, 70], grass: [90, 170, 70], gravel: [150, 150, 165] } as const;
+export const COLOUR = { bell: [217, 154, 60], tap: [110, 170, 230], dog: [200, 100, 110], river: [40, 120, 85], echo: [255, 250, 140], clap: [120, 140, 210], brick: [200, 90, 60], mud: [130, 100, 70], grass: [90, 170, 70], gravel: [150, 150, 165], wood: [190, 140, 90] } as const;
 const LIFE = { bell: 1.4, dog: 1.2, tap: 1.0, echo: 1.6, clap: 1.0 };
 
 /** How clearly a voice stands out of the rain, 0 when it is drowned. */
@@ -22,16 +22,7 @@ export const radius = (far: number, size: number) => size * (0.08 + 0.36 * (1 - 
 
 /** The echoes of a clap: where each wall answers from. */
 export function echoes(me: Listener, walls: Wall[] = []): Ping[] {
-  const out: Ping[] = [];
-  for (const w of walls) {
-    const along = w.axis === 'x' ? me.y : me.x;
-    if (along < w.from || along > w.to) continue;
-    const off = w.at - (w.axis === 'x' ? me.x : me.y);
-    const to = w.axis === 'x' ? (off > 0 ? 90 : 270) : off > 0 ? 0 : 180;
-    out.push({ kind: 'echo', angle: ((to - me.heading + 540) % 360) - 180, far: Math.abs(off), age: 0 });
-  }
-  // Only the nearest wall in each direction can be heard.
-  return out.filter((e) => !out.some((o) => o !== e && o.angle === e.angle && o.far < e.far));
+  return answers(me, walls).filter((a) => !a.hollow).map((a) => ({ kind: 'echo', angle: a.angle, far: a.far, age: 0 }));
 }
 
 /** What a moment's sounds add to the picture. */
@@ -142,7 +133,8 @@ export function draw(c: CanvasRenderingContext2D, w: number, h: number, view: Vi
     const gy = y + 28;
     for (let i = -1; i <= 1; i++) {
       const gx = x + i * 18;
-      if (g.kind === 'brick') c.fillRect(gx - 7, gy - 4, 14, 8);
+      if (g.kind === 'wood') c.fillRect(gx - 8, gy - 2, 16, 4);
+      else if (g.kind === 'brick') c.fillRect(gx - 7, gy - 4, 14, 8);
       else if (g.kind === 'grass') { c.beginPath(); c.moveTo(gx - 3, gy + 6); c.lineTo(gx + 3, gy - 6); c.stroke(); }
       else { c.beginPath(); c.arc(gx, gy, g.kind === 'mud' ? 7 : 3, 0, 7); c.fill(); }
     }
