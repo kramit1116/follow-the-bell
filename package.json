@@ -17,7 +17,8 @@
     "test": "vitest run tests/core",
     "e2e": "npm run build && vitest run tests/browser",
     "check": "npm run lint && npm run typecheck && npm test && npm run e2e",
-    "bot": "node tools/bot.mjs"
+    "bot": "node tools/bot.mjs",
+    "light-bot": "node tools/light-bot.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

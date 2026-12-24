@@ -4,6 +4,7 @@ import { rainLevel, reaches, start as startChapter, step, type Action, type Chap
 import { after, chapter as chapterOf, NUMBERS } from '../core/story.ts';
 import { say, type Key, type Lang } from '../strings.ts';
 import { makeNight, type Night } from '../sound/night.ts';
+import { age, draw, glint, type Ping, type View } from '../light/light.ts';
 import { button, h } from './dom.ts';
 
 const query = new URLSearchParams(location.search);
@@ -11,10 +12,10 @@ const query = new URLSearchParams(location.search);
 const fixedSeed = Number(query.get('seed')) || 0;
 const speed = Math.max(1, Number(query.get('speed')) || 1);
 
-interface Kept { lang: Lang; reader: boolean; deep: boolean; oneEar: boolean; chapter: number }
+interface Kept { lang: Lang; reader: boolean; deep: boolean; oneEar: boolean; chapter: number; light: boolean }
 const KEY = 'follow-the-bell';
 function load(): Kept {
-  const first: Kept = { lang: navigator.language.startsWith('en') ? 'en' : 'hi', reader: false, deep: false, oneEar: false, chapter: 1 };
+  const first: Kept = { lang: navigator.language.startsWith('en') ? 'en' : 'hi', reader: false, deep: false, oneEar: false, chapter: 1, light: false };
   try { return { ...first, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Kept>) }; } catch { return first; }
 }
 
@@ -41,6 +42,27 @@ export function start(root: HTMLElement) {
   const live = h('p', { class: 'sr', 'aria-live': 'assertive' });
   const shown = h('p', { class: 'line', 'aria-hidden': 'true' });
 
+  // Sound as light, when asked for: what has just sounded, and the canvas it is drawn on, behind the buttons.
+  let pings: Ping[] = [];
+  let ground: View['ground'] = null;
+  const canvas = h('canvas', { class: 'light', 'aria-hidden': 'true' });
+  let drawn = 0;
+  function shine() {
+    if (!kept.light || !canvas.isConnected) return;
+    const now = performance.now(), dt = Math.min(0.1, (now - drawn) / 1000);
+    drawn = now;
+    pings = age(pings, ground, dt);
+    const w = canvas.clientWidth, h_ = canvas.clientHeight;
+    if (canvas.width !== w || canvas.height !== h_) Object.assign(canvas, { width: w, height: h_ });
+    draw(canvas.getContext('2d')!, w, h_, { reaches: reaches(chapter, state), pings, ground, rain: rainLevel(state) });
+    requestAnimationFrame(shine);
+  }
+  /** Each thing under your feet, and each clap, has its own short shake as well. */
+  function shake(e: Event) {
+    if (e.type === 'clap') navigator.vibrate?.(20);
+    else if (e.type === 'step') navigator.vibrate?.({ brick: [15], mud: [45], grass: [8, 30, 8], gravel: [6, 10, 6, 10, 6] }[e.ground]);
+  }
+
   const voice = () => window.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(kept.lang));
   /** A line is spoken by the phone's voice, or given to the screen reader, never both. */
   function tell(key: Key) {
@@ -61,7 +83,8 @@ export function start(root: HTMLElement) {
       window.speechSynthesis.speak(u);
     } else live.setAttribute('aria-live', 'assertive');
     // With no voice and no reader, the words are there to be read.
-    shown.textContent = v || kept.reader ? '' : text;
+    // Someone who plays by light reads the words too.
+    shown.textContent = !kept.light && (v || kept.reader) ? '' : text;
     night?.duck(true);
   }
 
@@ -103,8 +126,9 @@ export function start(root: HTMLElement) {
     screen(h('div', { class: 'page' },
       h('h1', {}, t('title')),
       h('p', {}, t('intro')),
-      button(kept.chapter > 1 ? `${t('cont')}: ${t(`c${kept.chapter}` as Key)}` : t('begin'), () => { keep({ reader: false }); check(); }, { id: 'begin', class: 'main' }),
-      button(t('beginReader'), () => { keep({ reader: true }); check(); }, { id: 'begin-reader' }),
+      button(kept.chapter > 1 ? `${t('cont')}: ${t(`c${kept.chapter}` as Key)}` : t('begin'), () => { keep({ reader: false, light: false }); check(); }, { id: 'begin', class: 'main' }),
+      button(t('beginReader'), () => { keep({ reader: true, light: false }); check(); }, { id: 'begin-reader' }),
+      button(t('beginLight'), () => { keep({ reader: false, light: true }); play(); }, { id: 'begin-light' }),
       kept.chapter > 1 && button(t('fromStart'), () => { keep({ chapter: 1 }); first(); document.getElementById('begin')!.focus(); }, { id: 'from-start' }),
       button(t('otherLang'), () => { keep({ lang: kept.lang === 'hi' ? 'en' : 'hi' }); first(); document.getElementById('lang')!.focus(); }, { id: 'lang', lang: kept.lang === 'hi' ? 'en' : 'hi' })));
   }
@@ -144,6 +168,10 @@ export function start(root: HTMLElement) {
 
   function sound(events: Event[]) {
     const n = night!, at = ctx!.currentTime + 0.03;
+    if (kept.light) {
+      ground = glint(events, reaches(chapter, state), state.me, chapter.walls, pings, ground);
+      events.forEach(shake);
+    }
     for (const e of events) {
       if (e.type === 'ring') n.ring(at + e.delay);
       else if (e.type === 'say') tell(e.key);
@@ -205,6 +233,7 @@ export function start(root: HTMLElement) {
     screen(
       h('div', { class: 'play' },
         h('h1', { class: 'sr' }, t('title')),
+        kept.light && canvas,
         shown,
         h('div', { class: 'strip' },
           button(t('sayAgain'), () => tell(said), { id: 'say' }),
@@ -214,6 +243,9 @@ export function start(root: HTMLElement) {
         button(t('walk'), () => act('walk'), { id: 'walk', class: 'wide', 'aria-pressed': 'false' }),
         button(t('clap'), () => act('clap'), { id: 'clap', class: 'wide' })));
     document.getElementById('walk')!.focus();
+    pings = [];
+    drawn = performance.now();
+    requestAnimationFrame(shine);
   }
 
   function pause() {
