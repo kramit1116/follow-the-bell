@@ -78,23 +78,21 @@ async function trial(args) {
   const walk = (seconds) => { press('walk'); wait(seconds); if (state.walking) press('walk'); };
   const done = () => state.stage === 'done';
 
-  /** Claps, and says how many metres away the thing that answered is; Infinity for no answer. */
+  /**
+   * Claps, and listens no finer than a person might: slices of 30 ms. A wall says "tak" (bright, soon), an
+   * opening says "hoom" (low, long), and rain alone says neither.
+   */
   const clap = async () => {
-    const h = await hear(state, 0.5, { seed: args.seed * 100 + ++listens }, true);
+    const h = await hear(state, 0.8, { seed: args.seed * 100 + ++listens }, true);
     const mid = h.left.map((v, i) => (v + h.right[i]) / 2);
-    // Loudness in slices of 2 ms from just before the clap.
-    const slices = [];
-    for (let i = 0; i < 40; i++) {
-      let e = 0;
-      const from = Math.round((0.196 + i * 0.002) * RATE);
-      for (let k = from; k < from + 88; k++) e += mid[k] ** 2;
-      slices.push(e / 88);
-    }
-    const own = slices.indexOf(Math.max(...slices.slice(0, 9)));
-    // What is here just before is rain. An echo stands well above it, soon after one's own clap.
-    const rain = floor(slices.slice(0, 4), 0.5);
-    for (let i = own + 4; i < 40; i++) if (slices[i] > 6 * rain) return (((i - own) * 2) / 1000) * 171.5;
-    return Infinity;
+    const rise = (at) => {
+      const slices = band(mid, at, 1.5, 30);
+      // Before the clap there is only rain; after it, from 60 ms on, whatever answers.
+      const rain = Math.max(...slices.slice(1, 6));
+      return Math.max(...slices.slice(9, 14)) / rain;
+    };
+    const wall = rise(2600) > 8;
+    return { wall, hollow: !wall && rise(330) > 30 };
   };
   const face = (heading) => turn(((heading - state.me.heading + 540) % 360) - 180);
 
@@ -146,7 +144,7 @@ async function trial(args) {
     for (let i = 0; i < 60 && openings < 3 && !done(); i++) {
       walk(0.9);
       face(hand);
-      const gap = (await clap()) > 4;
+      const gap = (await clap()).hollow;
       if (gap && !open) openings++;
       open = gap;
       face(0);
@@ -167,7 +165,7 @@ async function trial(args) {
     walk(8);
     const tryHere = async () => {
       face(0);
-      if ((await clap()) < 6) return false;
+      if ((await clap()).wall) return false;
       walk(7);
       return done();
     };
@@ -202,7 +200,8 @@ async function trial(args) {
     }
   }
   const b = reaches(c, state)[0];
-  return { seed: args.seed, found: done(), listens, seconds: Math.round(time), leftAt: +b.far.toFixed(1) };
+  // If she had to come back for it, it did not find her.
+  return { seed: args.seed, found: done() && !said.includes('comingBack'), listens, seconds: Math.round(time), leftAt: +b.far.toFixed(1) };
 }
 
 /** How far the anklet stands above the rain, for someone still and facing her. */

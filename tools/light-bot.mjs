@@ -147,7 +147,8 @@ async function trial({ chapter: n, seed, dark }) {
       face(0); walk(1);
     }
   }
-  return { seed, found: done(), seconds: Math.round(time) };
+  // If she had to come back for it, it did not find her.
+  return { seed, found: done() && !said.includes('comingBack'), seconds: Math.round(time) };
 }
 
 const page = await browser.newPage();
