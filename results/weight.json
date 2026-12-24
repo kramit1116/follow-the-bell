@@ -1,7 +1,7 @@
 {
   "budgetBytes": 400000,
-  "bytes": 128002,
-  "gzipBytes": 101752,
+  "bytes": 132693,
+  "gzipBytes": 103230,
   "files": [
     {
       "file": "assets/baloo-2-devanagari-500-normal.woff2",
@@ -15,13 +15,13 @@
     },
     {
       "file": "assets/index.css",
-      "bytes": 2320,
-      "gzip": 1068
+      "bytes": 2734,
+      "gzip": 1142
     },
     {
       "file": "assets/index.js",
-      "bytes": 38222,
-      "gzip": 14515
+      "bytes": 42499,
+      "gzip": 15916
     },
     {
       "file": "icon.svg",
@@ -31,7 +31,7 @@
     {
       "file": "index.html",
       "bytes": 726,
-      "gzip": 427
+      "gzip": 429
     },
     {
       "file": "manifest.webmanifest",
@@ -41,7 +41,7 @@
     {
       "file": "sw.js",
       "bytes": 1168,
-      "gzip": 627
+      "gzip": 628
     }
   ]
 }

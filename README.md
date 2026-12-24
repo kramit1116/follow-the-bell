@@ -52,10 +52,10 @@ as light. There are no recordings and no pictures of the village.
 | Anklet above the rain, standing still and facing her at 14 to 24 m | 7.2 to 11.8 dB | the same |
 | A bot that sees only the light finishes all six chapters | 24 of 24 nights each | `npm run light-bot`, `results/light.json` |
 | The same shown a black screen | 0 of 6 in every chapter | the same |
-| Loudness, every chapter with both bells | −26.7 to −22.7 LUFS, never above −20.4 over 0.4 s, peaks at most −7.8 dBFS | `npm run loudness`, `results/loudness.json` |
-| Sharpest rise in a tenth of a second to anything louder than −24 dBFS | at most 9.5 dB (a soft first sound out of the thinned rain can be a larger step) | the same |
-| The whole game, everything included | 128 KB (budget 400) | `results/weight.json` |
-| Rendering 10 s of sound | under 1 s on the build machine | `results/cost.json` |
+| Loudness, every chapter with both bells | −26.6 to −22.7 LUFS, never above −20.4 over 0.4 s, peaks at most −6.6 dBFS (limit −6) | `npm run loudness`, `results/loudness.json` |
+| Sharpest rise in a tenth of a second to anything louder than −24 dBFS | at most 9.4 dB (a soft first sound out of the thinned rain can be a larger step) | the same |
+| The whole game, everything included | 133 KB (budget 400) | `results/weight.json` |
+| Rendering 10 s of sound | about 1.1 s on the build machine | `results/cost.json` |
 
 ## Limits
 
