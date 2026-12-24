@@ -23,6 +23,7 @@ screen hold the choices. The sections below are the design as first written. Cha
 - **Walls** are far stronger than nature: a sharp answer 70 to 160 ms after the clap from a wall, a low, long, hollow one
   from an opening.
 - **After the second review:** your own clap has a body, so that it is clearly the first of the two sounds. She says in the first minutes who you are ("You never need the light"). The openings move from night to night, and she names the ground only the first time. The first stop is met with "Shh. Listen." and an extra thinning of the rain. Turning stays at 30 degrees: instead she steps onto the line of someone walking nearly at her. The village has a tin gutter, frogs that fall silent, a far wedding. The night ends with rain on your own roof, a breath, one bell, and ten seconds of nothing to press.
+- **After the final review:** no two footfalls are the same recording (left and right differ, each a shade higher or lower, softer or firmer). By light the last minute is drawn too: the fan and the radio's notes and the lane's voices in the lamplight, the dark after the click, rain on the roof, a breath, and her bell. The cheer is as loud as the walk that leads to it. The picture is as sharp as the screen, up to twice.
 - **The rise limit** (12 dB in a tenth of a second) holds for anything that ends louder than −24 dBFS. Out of the thinned
   rain even a soft bell is a larger step than that, and it cannot startle.
 - **The bridge** has planks underfoot and a rail that stops the feet.

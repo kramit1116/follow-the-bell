@@ -22,7 +22,9 @@ Ask blind players first. The first matters most:
 - At the end, was the rain on the roof a different rain? Was ten seconds of it before the button right, or did you think it had stopped?
 - At the river, where was she when you first heard her? Did you turn the right way?
 - Did you ever feel lost *and annoyed*?
-- Could you tell brick from mud underfoot? Did the bridge feel like wood?
+- Could you tell brick from mud underfoot? Did the bridge feel like wood? Did the steps ever sound like a machine?
+- Did the cheering when the power comes back feel like joy, or like noise?
+- By light, at the very end: did you see that the lights had come, then gone out, and where she was?
 - When she told you which way, did it help, and did it come too soon or too late?
 - Is the deeper bell too quiet when she is beside you?
 - Did your screen reader talk over anything that mattered?
