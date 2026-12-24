@@ -332,22 +332,22 @@
     {
      "seed": 1,
      "found": true,
-     "seconds": 48
+     "seconds": 45
     },
     {
      "seed": 2,
      "found": true,
-     "seconds": 48
+     "seconds": 45
     },
     {
      "seed": 3,
      "found": true,
-     "seconds": 48
+     "seconds": 53
     },
     {
      "seed": 4,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 5,
@@ -357,17 +357,17 @@
     {
      "seed": 6,
      "found": true,
-     "seconds": 48
+     "seconds": 45
     },
     {
      "seed": 7,
      "found": true,
-     "seconds": 48
+     "seconds": 45
     },
     {
      "seed": 8,
      "found": true,
-     "seconds": 48
+     "seconds": 45
     },
     {
      "seed": 9,
@@ -382,22 +382,22 @@
     {
      "seed": 11,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 12,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 13,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 14,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 15,
@@ -407,7 +407,7 @@
     {
      "seed": 16,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 17,
@@ -417,17 +417,17 @@
     {
      "seed": 18,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 19,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 20,
      "found": true,
-     "seconds": 48
+     "seconds": 50
     },
     {
      "seed": 21,
@@ -442,7 +442,7 @@
     {
      "seed": 23,
      "found": true,
-     "seconds": 48
+     "seconds": 53
     },
     {
      "seed": 24,
@@ -499,17 +499,17 @@
     {
      "seed": 2,
      "found": true,
-     "seconds": 58
+     "seconds": 57
     },
     {
      "seed": 3,
      "found": true,
-     "seconds": 46
+     "seconds": 45
     },
     {
      "seed": 4,
      "found": true,
-     "seconds": 48
+     "seconds": 47
     },
     {
      "seed": 5,
@@ -534,7 +534,7 @@
     {
      "seed": 9,
      "found": true,
-     "seconds": 55
+     "seconds": 54
     },
     {
      "seed": 10,
@@ -564,7 +564,7 @@
     {
      "seed": 15,
      "found": true,
-     "seconds": 49
+     "seconds": 47
     },
     {
      "seed": 16,
@@ -604,12 +604,12 @@
     {
      "seed": 23,
      "found": true,
-     "seconds": 43
+     "seconds": 42
     },
     {
      "seed": 24,
      "found": true,
-     "seconds": 43
+     "seconds": 41
     }
    ]
   },
@@ -944,32 +944,32 @@
     {
      "seed": 1,
      "found": false,
-     "seconds": 1225
+     "seconds": 776
     },
     {
      "seed": 2,
      "found": false,
-     "seconds": 1225
+     "seconds": 622
     },
     {
      "seed": 3,
      "found": false,
-     "seconds": 1225
+     "seconds": 705
     },
     {
      "seed": 4,
      "found": false,
-     "seconds": 1225
+     "seconds": 900
     },
     {
      "seed": 5,
      "found": false,
-     "seconds": 1225
+     "seconds": 661
     },
     {
      "seed": 6,
      "found": false,
-     "seconds": 1225
+     "seconds": 800
     }
    ]
   }

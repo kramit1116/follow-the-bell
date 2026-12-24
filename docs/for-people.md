@@ -16,6 +16,10 @@ Ask blind players first. The first matters most:
 
 - In the lane (Walls), clap facing the wall, then facing an opening. **Can you tell them apart, at once, without being
   told how?** A wall should say a sharp "tak", an opening a low, empty "hoom".
+- Is your clap clearly yours, and the wall's answer clearly a second thing?
+- When she said "Shh. Listen", did you understand that standing still helps?
+- Frogs, the tin gutter, the far wedding: do they make it a village, or do they get in the way of her bells?
+- At the end, was the rain on the roof a different rain? Was ten seconds of it before the button right, or did you think it had stopped?
 - At the river, where was she when you first heard her? Did you turn the right way?
 - Did you ever feel lost *and annoyed*?
 - Could you tell brick from mud underfoot? Did the bridge feel like wood?
@@ -28,7 +32,7 @@ Ask blind players first. The first matters most:
 
 ## Hindi to check
 
-Written by a machine, in `src/strings.ts` (newest: the lines that say which way, and "चाचा का आँगन"). No line should say whether the player is a boy or a girl. Least sure of:
+Written by a machine, in `src/strings.ts` (newest: "कानू, तुम्हें बत्ती कब चाहिए थी! घर ले चलो।", where she says who you are, and "श्श। सुनो।"). No line should say whether the player is a boy or a girl. Least sure of:
 "कानू" as a name, "खुली जगह" for an opening in a wall, "घुंघरू के पीछे" for the title.
 
 ## Facts

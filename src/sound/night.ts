@@ -400,8 +400,8 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
      */
     clap(at: number, me: Listener, walls: Wall[] = []) {
       // Your own two palms: full and close, so that nobody takes the wall's answer for the clap.
-      burst(ctx, sum, at, 'palms', 0.06, 420, 'bandpass', 950, 1.5, 0.001, 0.9);
-      burst(ctx, sum, at, 'snap', 0.02, 70, 'highpass', 1500, 0.45, 0.0005);
+      burst(ctx, sum, at, 'palms', 0.06, 420, 'bandpass', 950, 2.2, 0.001, 0.9);
+      burst(ctx, sum, at, 'snap', 0.02, 70, 'highpass', 1500, 0.6, 0.0005);
       for (const a of answers(me, walls)) {
         const p = placer(ctx, sum, 0, 0);
         p.set(a, false, true);

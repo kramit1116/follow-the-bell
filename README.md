@@ -11,7 +11,7 @@ Hindi and English. A web page: no account, no tracking, nothing sent anywhere, w
 
 For those who cannot hear it there is a second way in, **Play by seeing sound as light**:
 
-![Black screen: her bell as brass rings on the right, the river as green arcs on the left](docs/pictures/light.png)
+![A black screen with her bell as bright brass rings on the right, the river as one green ribbon on the left and two frogs](docs/pictures/light.png)
 
 ## Run it
 
@@ -29,8 +29,8 @@ The whole screen is four large places to press. Nothing is held, swiped or timed
 | Walk, or stop | middle | ↑ or Space |
 | Clap | bottom | ↓ or C |
 
-**Stand still and the rain thins.** That is how you listen. A clap gets a sharp *tak* back from a wall and a low,
-empty *hoom* from an opening. Whoever is getting nowhere is told which way, after about 40 seconds.
+**Stand still and the rain thins.** That is how you listen. After your own clap, a wall sends back a sharp *tak* and an opening a low,
+empty *hoom*. Whoever is getting nowhere is told which way, after about 40 seconds. Once you have been home, any part can be opened by itself.
 
 ## How it works
 
