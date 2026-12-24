@@ -168,6 +168,8 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
   });
   // Her anklet carries further than nature would let it: it has to be found through the rain.
   const dog = placer(ctx, sum), tap = placer(ctx, sum, 9, 0.7), girl = placer(ctx, sum, 9, 0.7, deep ? 5 : 3);
+  const gutter = placer(ctx, sum, 9, 0.7), frogs = placer(ctx, sum, 9, 0.7, 4), wedding = placer(ctx, sum, 6, 0.3);
+  const voices = { bell: girl, dog, tap, gutter, frogs, wedding };
   // The water under the bridge: a wide, low rush that drowns whatever is far.
   const roar = [0, 1].map((i) => {
     const s = source(ctx, buffer(ctx, `roar${i}`, 5, white, 31 + i), true), p = placer(ctx, sum, 0, 0.3), on = level(ctx, 0);
@@ -188,7 +190,7 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
           continue;
         }
         if (x.kind !== 'river') {
-          (x.kind === 'bell' ? girl : x.kind === 'dog' ? dog : tap).set(x, oneEar, now);
+          voices[x.kind].set(x, oneEar, now);
           continue;
         }
         const w = water[x.part!]!;
@@ -247,6 +249,70 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
         o.start(t);
         o.stop(t + 0.1);
       }
+    },
+    /** A drop falling from a tin spout: a small hard note with a second one after. */
+    gutter(at: number) {
+      for (const [d, k] of [[0, 1], [0.31, 0.6]] as const) {
+        for (const [hz, amp] of [[610, 0.3], [1480, 0.16]] as const) {
+          const o = ctx.createOscillator(), e = level(ctx, 0), t = at + d;
+          o.frequency.value = hz;
+          e.gain.setValueAtTime(0, t);
+          e.gain.linearRampToValueAtTime(amp * k, t + 0.002);
+          e.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          o.connect(e).connect(gutter.input);
+          o.start(t);
+          o.stop(t + 0.17);
+        }
+      }
+    },
+    /** Two frogs, one answering the other. */
+    frogs(at: number) {
+      for (const [d, hz] of [[0, 115], [0.55, 150]] as const) {
+        const o = ctx.createOscillator(), mouth = filter(ctx, 'bandpass', hz * 6, 3), e = level(ctx, 0), t = at + d;
+        o.type = 'sawtooth';
+        o.frequency.value = hz;
+        e.gain.setValueAtTime(0, t);
+        for (let i = 0; i < 9; i++) {
+          e.gain.linearRampToValueAtTime(0.9, t + i * 0.034 + 0.008);
+          e.gain.linearRampToValueAtTime(0.05, t + i * 0.034 + 0.03);
+        }
+        e.gain.linearRampToValueAtTime(0, t + 0.33);
+        o.connect(mouth).connect(e).connect(frogs.input);
+        o.start(t);
+        o.stop(t + 0.34);
+      }
+    },
+    /** Somebody's generator, a long way off, and the thump of their drum. */
+    wedding(at: number) {
+      for (let i = 0; i < 30; i++) burst(ctx, wedding.input, at + i * 0.08, 'chug', 0.07, 900, 'lowpass', 160, 0.55, 0.01);
+      for (const d of [0, 0.6, 0.9, 1.2, 1.8]) burst(ctx, wedding.input, at + d, 'dhol', 0.2, 1800, 'bandpass', 190, 1.1, 0.004, 3);
+    },
+    /** Rain on your own tin roof: many small drums, where there was open sky. */
+    roof(at: number) {
+      for (const ear of [0, 1]) {
+        let ring = 0;
+        const tin = source(ctx, buffer(ctx, `tin${ear}`, 6, (_, r) => {
+          if (r() < 70 / ctx.sampleRate) ring = 0.3 + r() * 0.7;
+          ring *= 0.975;
+          return ring * (r() * 2 - 1);
+        }, 51 + ear), true);
+        const pan = ctx.createStereoPanner(), up = level(ctx, 0);
+        pan.pan.value = ear ? 0.6 : -0.6;
+        for (const [hz, gain] of [[430, 1.6], [1250, 0.7]] as const) tin.connect(filter(ctx, 'bandpass', hz, 2.5)).connect(level(ctx, gain)).connect(up);
+        up.gain.setValueAtTime(0, at);
+        up.gain.linearRampToValueAtTime(0.5, at + 2.5);
+        up.connect(pan).connect(sum);
+        tin.start(at, ear);
+      }
+    },
+    /** One long breath out. */
+    breath(at: number) {
+      const air = source(ctx, buffer(ctx, 'breath', 3.2, white, 61)), e = level(ctx, 0);
+      air.connect(filter(ctx, 'bandpass', 620, 0.7)).connect(filter(ctx, 'lowpass', 1400)).connect(e).connect(sum);
+      e.gain.setValueAtTime(0, at);
+      e.gain.linearRampToValueAtTime(0.16, at + 1);
+      e.gain.linearRampToValueAtTime(0.0, at + 3);
+      air.start(at);
     },
     /** A turn is a small shuffle of the feet, two soft scuffs. */
     turn(at: number) {
@@ -333,10 +399,9 @@ export function makeNight(ctx: BaseAudioContext, { seed = 1, oneEar = false, dee
      * not one: a wall gives a sharp "tak" from its side, an opening a low empty "hoom".
      */
     clap(at: number, me: Listener, walls: Wall[] = []) {
-      const b = buffer(ctx, 'clap', 0.02, (i, q) => (q() * 2 - 1) * Math.exp(-i / 60), 5);
-      const s = source(ctx, b);
-      s.connect(filter(ctx, 'lowpass', 9000)).connect(level(ctx, 0.35)).connect(sum);
-      s.start(at);
+      // Your own two palms: full and close, so that nobody takes the wall's answer for the clap.
+      burst(ctx, sum, at, 'palms', 0.06, 420, 'bandpass', 950, 1.5, 0.001, 0.9);
+      burst(ctx, sum, at, 'snap', 0.02, 70, 'highpass', 1500, 0.45, 0.0005);
       for (const a of answers(me, walls)) {
         const p = placer(ctx, sum, 0, 0);
         p.set(a, false, true);
